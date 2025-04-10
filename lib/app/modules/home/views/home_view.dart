@@ -303,14 +303,14 @@ class HomeView extends GetView<HomeController> {
               style: TextStyle(
                 fontSize: size.width * 0.035,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected ? Colors.blue[800] : Colors.black87,
+                color: isSelected ? TColors.primary : Colors.black87,
               ),
             ),
             if (isSelected)
               Icon(
                 Icons.check,
                 size: size.width * 0.045,
-                color: Colors.blue[800],
+                color: TColors.primary,
               ),
           ],
         ),
