@@ -63,7 +63,7 @@ class SplashController extends GetxController {
     bool hasCompletedRealLanguageSelection = storage.read('language_selection_completed') ?? false;
 
 
-    Future.delayed(const Duration(seconds: 2000), () {
+    Future.delayed(const Duration(seconds: 2), () {
       if (token != null && token.isNotEmpty) {
         print("Token found, navigating to Home");
         Get.offAllNamed(Routes.HOME);

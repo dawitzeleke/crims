@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 class TColors {
   // App theme colors
-  static const Color primary = Color(0xFF033e50); // New color added
-  static const Color secondary = Color(0xFF033e50);
-  static const Color accent = Color(0xFFb0c7ff);
+  static const Color primary = Color.fromRGBO(71, 144, 174, 1);
+  static const Color secondary = Color.fromRGBO(114, 169, 191, 1);
+  static const Color otherColor = Color.fromARGB(255, 192, 194, 195);
 
   // Text colors
   static const Color textPrimary = Color(0xFF333333);

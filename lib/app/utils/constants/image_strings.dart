@@ -4,9 +4,9 @@
 class TImages {
   // -- App Logos
   static const String darkAppLogo =
-      "assets/logo.png";
+      "assets/logos/logo.png";
   static const String lightAppLogo =
-      "assets/logo.png";
+      "assets/logos/logo.png";
   static const String mini =
       "assets/logos/mainbodypn.png";
   static const String background = "assets/background/Rectangle 227.png";
