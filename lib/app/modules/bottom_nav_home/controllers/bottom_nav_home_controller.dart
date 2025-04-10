@@ -1,23 +1,10 @@
+// bottom_home_controller.dart (update existing file)
 import 'package:get/get.dart';
 
 class BottomNavHomeController extends GetxController {
-  //TODO: Implement BottomNavHomeController
+  var selectedIndex = 0.obs;
 
-  final count = 0.obs;
-  @override
-  void onInit() {
-    super.onInit();
+  void updateIndex(int index) {
+    selectedIndex.value = index;
   }
-
-  @override
-  void onReady() {
-    super.onReady();
-  }
-
-  @override
-  void onClose() {
-    super.onClose();
-  }
-
-  void increment() => count.value++;
 }
