@@ -73,7 +73,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.CHATBOT,
-      page: () => const ChatbotView(),
+      page: () => ChatbotView(),
       binding: ChatbotBinding(),
     ),
     GetPage(

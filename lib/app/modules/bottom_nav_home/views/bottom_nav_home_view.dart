@@ -59,15 +59,15 @@ class BottomNavHomeView extends GetView<BottomNavHomeController> {
               ),
               _buildNavItem(
                 icon: Iconsax.stickynote4,
-                label: 'FeedBack',
-                index: 2,
+                label: 'Compliant',
+                index: 1,
                 controller: controller,
                 size: size,
               ),
               _buildNavItem(
                 icon: Iconsax.airdrop,
                 label: 'ChatBot',
-                index: 1,
+                index: 2,
                 controller: controller,
                 size: size,
               ),
