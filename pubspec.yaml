@@ -26,26 +26,48 @@ environment:
 
 
 
-
 dependencies:
   flutter:
     sdk: flutter
+  get: ^4.6.6
+  get_cli: ^1.8.1
+  shared_preferences: ^2.3.2
+  get_storage: ^2.1.1
+  iconsax: ^0.0.8
+  dio: ^5.7.0
+  awesome_snackbar_content: ^0.1.5
+  file_picker: ^9.0.0
+  permission_handler: ^11.3.1
+  readmore: ^2.0.0
+  url_launcher: ^6.3.1
+  modal_bottom_sheet: ^3.0.0
+  #syncfusion_flutter_pdfviewer: ^20.3.47
+  connectivity_plus: ^5.0.1
+  jwt_decoder: ^2.0.1
+  flutter_downloader: ^1.11.8
+  path: ^1.9.0
+  lottie: ^3.0.0
 
 
-  
-  
+
+
   cupertino_icons: ^1.0.8
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  
-  
-  
-  
-  
+
+
+
+
+
   flutter_lints: ^4.0.0
+
+dependency_overrides:
+  ffi: ^1.0.0
+  intl: ^0.18.0
+  collection: ^1.19.0
 
 
 
@@ -53,10 +75,47 @@ dev_dependencies:
 
 flutter:
 
-  
-  
-  
+
+
+
   uses-material-design: true
+
+
+  assets:
+    - assets/logos/ccilogo.jpg
+    - assets/load.gif
+    - assets/logos/docer-animation.gif
+    - assets/logos/
+
+
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-MediumItalic.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+
+    - family: NokiaPureheadline
+      fonts: # Correct indentation here
+        - asset: assets/fonts/Nokia Pureheadline Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Nokia Pureheadline Light.ttf
+          weight: 300
+
+
+
 
   
   
