@@ -11,6 +11,9 @@ abstract class Routes {
   static const SIGNUP = _Paths.SIGNUP;
   static const FORGET = _Paths.FORGET;
   static const BOTTOM_NAV_HOME = _Paths.BOTTOM_NAV_HOME;
+  static const CHATBOT = _Paths.CHATBOT;
+  static const FEEDBACK = _Paths.FEEDBACK;
+  static const PROFILE = _Paths.PROFILE;
 }
 
 abstract class _Paths {
@@ -23,4 +26,7 @@ abstract class _Paths {
   static const SIGNUP = '/signup';
   static const FORGET = '/forget';
   static const BOTTOM_NAV_HOME = '/bottom-nav-home';
+  static const CHATBOT = '/chatbot';
+  static const FEEDBACK = '/feedback';
+  static const PROFILE = '/profile';
 }

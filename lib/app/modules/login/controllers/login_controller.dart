@@ -189,7 +189,7 @@ class LoginController extends GetxController {
   final Map<String, Map<String, String>> roleCredentials = {
     'director': {
       'phone': '0912345678',
-      'password': 'Director@123',
+      'password': '1212',
       'route': Routes.BOTTOM_NAV_HOME,
     },
   };

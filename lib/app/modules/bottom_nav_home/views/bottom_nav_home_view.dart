@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
+import '../../../utils/constants/colors.dart';
+import '../../chatbot/views/chatbot_view.dart';
+import '../../feedback/views/feedback_view.dart';
 import '../../home/views/home_view.dart';
+import '../../profile/views/profile_view.dart';
 
 class BottomNavHomeView extends GetView<BottomNavHomeController> {
   const BottomNavHomeView({super.key});
@@ -16,11 +20,11 @@ class BottomNavHomeView extends GetView<BottomNavHomeController> {
     return Scaffold(
       body: Obx(() => IndexedStack(
         index: controller.selectedIndex.value,
-        children: const [
+        children: [
           HomeView(),
-          ChatbotView(),   // ChatBot
-          FeedbackView(), // Complain
-          ProfileView(),    // Case Tracking
+          FeedbackView(),
+          ChatbotView(),
+          ProfileView(),
 
         ],
       )),
@@ -54,22 +58,22 @@ class BottomNavHomeView extends GetView<BottomNavHomeController> {
                 size: size,
               ),
               _buildNavItem(
-                icon: Iconsax.search_status,
-                label: 'Case Tracking',
-                index: 1,
-                controller: controller,
-                size: size,
-              ),
-              _buildNavItem(
-                icon: Iconsax.lamp_charge,
-                label: 'ChatBot',
+                icon: Iconsax.stickynote4,
+                label: 'FeedBack',
                 index: 2,
                 controller: controller,
                 size: size,
               ),
               _buildNavItem(
-                icon: Iconsax.maximize,
-                label: 'Complain',
+                icon: Iconsax.airdrop,
+                label: 'ChatBot',
+                index: 1,
+                controller: controller,
+                size: size,
+              ),
+              _buildNavItem(
+                icon: Iconsax.user_tag,
+                label: 'Profile',
                 index: 3,
                 controller: controller,
                 size: size,
@@ -87,43 +91,56 @@ class BottomNavHomeView extends GetView<BottomNavHomeController> {
     required int index,
     required BottomNavHomeController controller,
     required Size size,
+    VoidCallback? onTap,
   }) {
     bool isSelected = controller.selectedIndex.value == index;
 
     return GestureDetector(
-      onTap: () => controller.updateIndex(index),
+      onTap: onTap ?? () => controller.updateIndex(index),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: const Duration(milliseconds: 250),
         curve: Curves.easeInOut,
+        transform: Matrix4.identity()..scale(isSelected ? 1.05 : 1.0),
         padding: EdgeInsets.symmetric(
-          vertical: size.height * 0.01,
-          horizontal: size.width * 0.03,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.blue[50] : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected ? Colors.blue : Colors.transparent,
-            width: 1.5,
-          ),
+          vertical: size.height * 0.015,
+          horizontal: size.width * 0.02,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: size.width * 0.04,
-              color: isSelected ? Colors.blue : Colors.grey[600],
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: (size.width * 0.06).clamp(20, 28),
+                  color: isSelected ? TColors.primary : Colors.grey[700],
+                ),
+                if (isSelected)
+                  Positioned(
+                    top: -2,
+                    right: -2,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: TColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+              ],
             ),
             SizedBox(height: size.height * 0.005),
             Text(
               label,
-              style: TextStyle(
-                fontSize: size.width * 0.030,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected ? Colors.blue : Colors.grey[600],
-              ),
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: (size.width * 0.029).clamp(10, 14),
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color: isSelected ? TColors.primary : Colors.grey[700],
+              ),
             ),
           ],
         ),
