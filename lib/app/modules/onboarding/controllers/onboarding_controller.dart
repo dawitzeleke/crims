@@ -13,9 +13,9 @@ class OnboardingController extends GetxController {
   final GetStorage storage = GetStorage();
 
   List<OnboardingModel> onboardingPages = [
-    OnboardingModel('assets/logos/one.jpeg', 'Your Title Goes Here', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum porta ipsum.'),
-    OnboardingModel('assets/logos/two.jpeg', 'Second Title', 'Another short description for the second page goes here.'),
-    OnboardingModel('assets/logos/three.jpg', 'Final Title', 'Final description for the third page, this could be longer or shorter.'),
+    OnboardingModel('assets/logos/newjustice.jpg', 'Your Title Goes Here', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum porta ipsum.'),
+    OnboardingModel('assets/logos/justismizan.jpg', 'Second Title', 'Another short description for the second page goes here.'),
+    OnboardingModel('assets/logos/newjustisssceaewfas.jpg', 'Final Title', 'Final description for the third page, this could be longer or shorter.'),
   ];
 
 
