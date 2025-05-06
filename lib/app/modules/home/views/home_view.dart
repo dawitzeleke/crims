@@ -227,14 +227,17 @@ class HomeView extends StatelessWidget {
                       onChanged: controller.onOptionSelected,
                       items: const [
                         DropdownMenuItem(
-                            value: 'Unique Case Number',
-                            child: Text('Unique Case Number')),
+                            value: 'Crime Record Number',
+                            child: Text('Crime Record Number')),
                         DropdownMenuItem(
-                            value: 'By Plaintiff Name',
-                            child: Text('By Plaintiff Name')),
+                            value: 'Investigation Number',
+                            child: Text('Investigation Number')),
                         DropdownMenuItem(
-                            value: 'By Defendant Name',
-                            child: Text('By Defendant Name')),
+                            value: 'Court Case Number',
+                            child: Text('Court Case Number')),
+                        DropdownMenuItem(
+                            value: 'Appeal Case Number',
+                            child: Text('Appeal Case Number')),
                       ],
                       decoration: InputDecoration(
                         labelText: 'Select Search Type',
