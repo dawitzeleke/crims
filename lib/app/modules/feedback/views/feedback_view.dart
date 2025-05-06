@@ -2,7 +2,6 @@ import 'package:crimes_v1/app/modules/feedback/controllers/feedback_controller.d
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
-import '../../../utils/constants/colors.dart';
 
 class FeedbackView extends GetView<FeedbackController> {
   const FeedbackView({super.key});
@@ -17,7 +16,7 @@ class FeedbackView extends GetView<FeedbackController> {
       body: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: size.width * 0.04,
-          vertical: size.height * 0.15, // Adjusted for responsiveness
+          vertical: size.height * 0.15,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,12 +25,12 @@ class FeedbackView extends GetView<FeedbackController> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                 Image.asset(
-                      'assets/logos/logo.png',
-                      height: size.width * 0.5, // 30% of screen width
-                      width: size.width * 0.5,
-                      fit: BoxFit.cover,
-                    ),
+                  Image.asset(
+                    'assets/logos/logo.png',
+                    height: size.width * 0.5,
+                    width: size.width * 0.5,
+                    fit: BoxFit.cover,
+                  ),
                 ],
               ),
             ),
@@ -161,6 +160,308 @@ class FeedbackView extends GetView<FeedbackController> {
     );
   }
 
+  void _showNewComplaintSheet(BuildContext context) {
+    final controller = Get.find<FeedbackController>();
+    controller.clearFields();
+    final size = MediaQuery.of(context).size;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      enableDrag: true,
+      isDismissible: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.6,
+          minChildSize: 0.4,
+          maxChildSize: 0.95,
+          builder: (BuildContext context, ScrollController scrollController) {
+            return Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 12,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
+              child: SingleChildScrollView(
+                controller: scrollController,
+                child: Padding(
+                  padding: EdgeInsets.all(size.width * 0.04),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: size.width * 0.1,
+                          height: 4,
+                          margin: EdgeInsets.only(top: size.height * 0.015),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.02),
+                      Text(
+                        'New Complaint',
+                        style: TextStyle(
+                          fontSize: size.width * 0.05,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.01),
+                      Text(
+                        'Enter the case number to file a new complaint.',
+                        style: TextStyle(
+                          fontSize: size.width * 0.035,
+                          color: Colors.grey,
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.025),
+                      TextField(
+                        onChanged: (value) => controller.caseNumber.value = value,
+                        decoration: InputDecoration(
+                          labelText: 'Case Number',
+                          hintText: 'e.g., CS/123/2025',
+                          prefixIcon: Icon(Iconsax.document,
+                              color: Colors.green[700], size: size.width * 0.06),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey[300]!),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.green[700]!, width: 2),
+                          ),
+                          filled: true,
+                          fillColor: Colors.grey[50],
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.025),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            if (controller.validateCaseNumber()) {
+                              Get.back(); // Close the current sheet
+                              _showComplaintFormSheet(context);
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green[700],
+                            padding: EdgeInsets.symmetric(vertical: size.height * 0.02),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            elevation: 2,
+                          ),
+                          child: Text(
+                            'Go',
+                            style: TextStyle(
+                              fontSize: size.width * 0.04,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showComplaintFormSheet(BuildContext context) {
+    final controller = Get.find<FeedbackController>();
+    final size = MediaQuery.of(context).size;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      enableDrag: true,
+      isDismissible: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.8,
+          minChildSize: 0.4,
+          maxChildSize: 0.95,
+          builder: (BuildContext context, ScrollController scrollController) {
+            return Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 12,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
+              child: SingleChildScrollView(
+                controller: scrollController,
+                child: Padding(
+                  padding: EdgeInsets.all(size.width * 0.04),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: size.width * 0.1,
+                          height: 4,
+                          margin: EdgeInsets.only(top: size.height * 0.015),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.02),
+                      Text(
+                        'File Complaint',
+                        style: TextStyle(
+                          fontSize: size.width * 0.05,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.025),
+                      TextField(
+                        onChanged: (value) => controller.complainantName.value = value,
+                        decoration: InputDecoration(
+                          labelText: 'Complainant\'s Name',
+                          hintText: 'Enter your full name',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey[300]!),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.green[700]!, width: 2),
+                          ),
+                          filled: true,
+                          fillColor: Colors.grey[50],
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.02),
+                      TextField(
+                        onChanged: (value) => controller.serviceDepartment.value = value,
+                        decoration: InputDecoration(
+                          labelText: 'Service Department',
+                          hintText: 'e.g., Customer Service',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey[300]!),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.green[700]!, width: 2),
+                          ),
+                          filled: true,
+                          fillColor: Colors.grey[50],
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.02),
+                      TextField(
+                        onChanged: (value) => controller.branchInstitution.value = value,
+                        decoration: InputDecoration(
+                          labelText: 'Branch/Institution',
+                          hintText: 'e.g., Main Branch',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey[300]!),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.green[700]!, width: 2),
+                          ),
+                          filled: true,
+                          fillColor: Colors.grey[50],
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.02),
+                      TextField(
+                        onChanged: (value) => controller.complaintDescription.value = value,
+                        maxLines: 4,
+                        decoration: InputDecoration(
+                          labelText: 'Description of the Complaint',
+                          hintText: 'Describe your complaint in detail',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey[300]!),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.green[700]!, width: 2),
+                          ),
+                          filled: true,
+                          fillColor: Colors.grey[50],
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.02),
+                      TextField(
+                        onChanged: (value) => controller.appendix.value = value,
+                        decoration: InputDecoration(
+                          labelText: 'Appendix',
+                          hintText: 'Any additional information or references',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey[300]!),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.green[700]!, width: 2),
+                          ),
+                          filled: true,
+                          fillColor: Colors.grey[50],
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.025),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: controller.submitComplaint,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green[700],
+                            padding: EdgeInsets.symmetric(vertical: size.height * 0.02),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            elevation: 2,
+                          ),
+                          child: Text(
+                            'Submit',
+                            style: TextStyle(
+                              fontSize: size.width * 0.04,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 
   void _showExistingComplaintSheet(BuildContext context) {
     final controller = Get.find<FeedbackController>();
@@ -250,7 +551,12 @@ class FeedbackView extends GetView<FeedbackController> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: controller.submitReferenceNumber,
+                          onPressed: () {
+                            if (controller.validateReferenceNumber()) {
+                              Get.back(); // Close the current sheet
+                              _showCaseStatusSheet(context);
+                            }
+                          },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.blue[800],
                             padding: EdgeInsets.symmetric(vertical: size.height * 0.02),
@@ -280,9 +586,8 @@ class FeedbackView extends GetView<FeedbackController> {
     );
   }
 
-  void _showNewComplaintSheet(BuildContext context) {
+  void _showCaseStatusSheet(BuildContext context) {
     final controller = Get.find<FeedbackController>();
-    controller.clearFields();
     final size = MediaQuery.of(context).size;
 
     showModalBottomSheet(
@@ -293,7 +598,7 @@ class FeedbackView extends GetView<FeedbackController> {
       backgroundColor: Colors.transparent,
       builder: (context) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.6,
+          initialChildSize: 0.7,
           minChildSize: 0.4,
           maxChildSize: 0.95,
           builder: (BuildContext context, ScrollController scrollController) {
@@ -329,64 +634,45 @@ class FeedbackView extends GetView<FeedbackController> {
                       ),
                       SizedBox(height: size.height * 0.02),
                       Text(
-                        'New Complaint',
+                        'Case Status',
                         style: TextStyle(
                           fontSize: size.width * 0.05,
                           fontWeight: FontWeight.bold,
                           color: Colors.black87,
                         ),
                       ),
-                      SizedBox(height: size.height * 0.01),
-                      Text(
-                        'Enter the case number to file a new complaint.',
+                      SizedBox(height: size.height * 0.02),
+                      _buildStatusItem('Unseen', Colors.grey, size),
+                      _buildStatusItem('Going On', Colors.blue, size),
+                      _buildStatusItem('Decision (Appendix)', Colors.orange, size),
+                      _buildStatusItem('Closed', Colors.green, size),
+                      _buildStatusItem('Appeal', Colors.red, size),
+                      SizedBox(height: size.height * 0.02),
+                      Obx(() => Text(
+                        'Satisfaction Level: ${controller.satisfactionLevel.value}/5',
                         style: TextStyle(
-                          fontSize: size.width * 0.035,
-                          color: Colors.grey,
+                          fontSize: size.width * 0.04,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
                         ),
-                      ),
-                      SizedBox(height: size.height * 0.025),
-                      TextField(
-                        onChanged: (value) => controller.caseNumber.value = value,
-                        decoration: InputDecoration(
-                          labelText: 'Case Number',
-                          hintText: 'e.g., CS/123/2025',
-                          prefixIcon: Icon(Iconsax.document,
-                              color: Colors.green[700], size: size.width * 0.06),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.grey[300]!),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.green[700]!, width: 2),
-                          ),
-                          filled: true,
-                          fillColor: Colors.grey[50],
-                        ),
-                      ),
-                      SizedBox(height: size.height * 0.025),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: controller.submitCaseNumber,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green[700],
-                            padding: EdgeInsets.symmetric(vertical: size.height * 0.02),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                      )),
+                      Obx(() => Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: List.generate(5, (index) {
+                          return IconButton(
+                            icon: Icon(
+                              index < controller.satisfactionLevel.value
+                                  ? Icons.star
+                                  : Icons.star_border,
+                              color: Colors.amber,
+                              size: size.width * 0.06,
                             ),
-                            elevation: 2,
-                          ),
-                          child: Text(
-                            'Go',
-                            style: TextStyle(
-                              fontSize: size.width * 0.04,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
+                            onPressed: controller.isCaseClosed.value
+                                ? () => controller.setSatisfactionLevel(index + 1)
+                                : null,
+                          );
+                        }),
+                      )),
                     ],
                   ),
                 ),
@@ -395,6 +681,29 @@ class FeedbackView extends GetView<FeedbackController> {
           },
         );
       },
+    );
+  }
+
+  Widget _buildStatusItem(String status, Color color, Size size) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: size.height * 0.01),
+      child: Row(
+        children: [
+          Icon(
+            Icons.circle,
+            color: color,
+            size: size.width * 0.04,
+          ),
+          SizedBox(width: size.width * 0.02),
+          Text(
+            status,
+            style: TextStyle(
+              fontSize: size.width * 0.04,
+              color: Colors.black87,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
