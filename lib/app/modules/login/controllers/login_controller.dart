@@ -193,7 +193,6 @@ class LoginController extends GetxController {
       'route': Routes.BOTTOM_NAV_HOME,
     },
   };
-
   // Toggle password visibility
   void togglePasswordVisibility() {
     isPasswordHidden.value = !isPasswordHidden.value;

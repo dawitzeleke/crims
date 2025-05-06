@@ -26,7 +26,7 @@ class OnboardingController extends GetxController {
 
   void completeOnboarding() {
     storage.write('onboarding_completed', true); // Store onboarding completion status
-    Get.offNamed('/home'); // Navigate to login screen
+    Get.offNamed('/language'); // Navigate to login screen
   }
 }
 

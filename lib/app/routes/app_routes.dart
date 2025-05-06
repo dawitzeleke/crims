@@ -14,6 +14,7 @@ abstract class Routes {
   static const CHATBOT = _Paths.CHATBOT;
   static const FEEDBACK = _Paths.FEEDBACK;
   static const PROFILE = _Paths.PROFILE;
+  static const OTPSIGNUP = _Paths.OTPSIGNUP;
 }
 
 abstract class _Paths {
@@ -29,4 +30,5 @@ abstract class _Paths {
   static const CHATBOT = '/chatbot';
   static const FEEDBACK = '/feedback';
   static const PROFILE = '/profile';
+  static const OTPSIGNUP = '/otpsignup';
 }

@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import '../modules/Otpsignup/bindings/otpsignup_binding.dart';
+import '../modules/Otpsignup/views/otpsignup_view.dart';
 import '../modules/bottom_nav_home/bindings/bottom_nav_home_binding.dart';
 import '../modules/bottom_nav_home/views/bottom_nav_home_view.dart';
 import '../modules/chatbot/bindings/chatbot_binding.dart';
@@ -85,6 +87,11 @@ class AppPages {
       name: _Paths.PROFILE,
       page: () => const ProfileView(),
       binding: ProfileBinding(),
+    ),
+    GetPage(
+      name: _Paths.OTPSIGNUP,
+      page: () => const OtpsignupView(),
+      binding: OtpsignupBinding(),
     ),
   ];
 }
