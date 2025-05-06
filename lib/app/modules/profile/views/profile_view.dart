@@ -14,7 +14,7 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
-  String appVersion = '0.0.1';
+  String appVersion = '0.0.0 - MVP';
   String fullName = '';
   String phoneNumber = '';
   String customerId = '';

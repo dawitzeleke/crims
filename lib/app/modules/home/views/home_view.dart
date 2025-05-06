@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
+import '../../notification/views/notification_view.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends StatelessWidget {
@@ -74,7 +75,7 @@ class HomeView extends StatelessWidget {
                     IconButton(
                       icon: Icon(Iconsax.notification, size: size.width * 0.05),
                       onPressed: () {
-                        // Get.to(() => NotificationView());
+                        Get.to(() => NotificationView());
                       },
                     ),
                   ],

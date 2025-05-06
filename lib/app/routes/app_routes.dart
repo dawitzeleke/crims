@@ -15,6 +15,7 @@ abstract class Routes {
   static const FEEDBACK = _Paths.FEEDBACK;
   static const PROFILE = _Paths.PROFILE;
   static const OTPSIGNUP = _Paths.OTPSIGNUP;
+  static const NOTIFICATION = _Paths.NOTIFICATION;
 }
 
 abstract class _Paths {
@@ -31,4 +32,5 @@ abstract class _Paths {
   static const FEEDBACK = '/feedback';
   static const PROFILE = '/profile';
   static const OTPSIGNUP = '/otpsignup';
+  static const NOTIFICATION = '/notification';
 }
