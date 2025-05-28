@@ -297,10 +297,16 @@ class FeedbackView extends GetView<FeedbackController> {
       context: context,
       isScrollControlled: true,
       enableDrag: true,
-      isDismissible: true,
+      isDismissible: false,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return DraggableScrollableSheet(
+        return
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+          Navigator.of(context).pop(); // Dismiss the sheet
+        },
+          child: DraggableScrollableSheet(
           initialChildSize: 0.8,
           minChildSize: 0.4,
           maxChildSize: 0.95,
@@ -464,7 +470,7 @@ class FeedbackView extends GetView<FeedbackController> {
               ),
             );
           },
-        );
+        ));
       },
     );
   }
@@ -478,10 +484,16 @@ class FeedbackView extends GetView<FeedbackController> {
       context: context,
       isScrollControlled: true,
       enableDrag: true,
-      isDismissible: true,
+      isDismissible: false,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return DraggableScrollableSheet(
+        return
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+          Navigator.of(context).pop(); // Dismiss the sheet
+        },
+          child: DraggableScrollableSheet(
           initialChildSize: 0.6,
           minChildSize: 0.4,
           maxChildSize: 0.95,
@@ -587,7 +599,7 @@ class FeedbackView extends GetView<FeedbackController> {
               ),
             );
           },
-        );
+        ));
       },
     );
   }
