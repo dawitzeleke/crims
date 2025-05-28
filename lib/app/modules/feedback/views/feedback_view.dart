@@ -172,12 +172,18 @@ class FeedbackView extends GetView<FeedbackController> {
       isDismissible: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return DraggableScrollableSheet(
+        return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+          Navigator.of(context).pop(); // Dismiss the sheet
+        },
+          child: DraggableScrollableSheet(
           initialChildSize: 0.6,
           minChildSize: 0.4,
           maxChildSize: 0.95,
           builder: (BuildContext context, ScrollController scrollController) {
-            return Container(
+            return
+              Container(
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
@@ -278,7 +284,7 @@ class FeedbackView extends GetView<FeedbackController> {
               ),
             );
           },
-        );
+        ));
       },
     );
   }
