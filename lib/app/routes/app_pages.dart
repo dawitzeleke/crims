@@ -2,6 +2,8 @@ import 'package:get/get.dart';
 
 import '../modules/Otpsignup/bindings/otpsignup_binding.dart';
 import '../modules/Otpsignup/views/otpsignup_view.dart';
+import '../modules/about/bindings/about_binding.dart';
+import '../modules/about/views/about_view.dart';
 import '../modules/bottom_nav_home/bindings/bottom_nav_home_binding.dart';
 import '../modules/bottom_nav_home/views/bottom_nav_home_view.dart';
 import '../modules/chatbot/bindings/chatbot_binding.dart';
@@ -99,6 +101,11 @@ class AppPages {
       name: _Paths.NOTIFICATION,
       page: () => const NotificationView(),
       binding: NotificationBinding(),
+    ),
+    GetPage(
+      name: _Paths.ABOUT,
+      page: () => const AboutView(),
+      binding: AboutBinding(),
     ),
   ];
 }

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../../../routes/app_pages.dart';
 import '../../../utils/constants/colors.dart';
+import '../../about/views/about_view.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -559,7 +560,12 @@ class _ProfileViewState extends State<ProfileView> {
             icon: Iconsax.info_circle,
             text: 'About Us',
             onTap: () {
-              //Get.to(AboutView());
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (context) => AboutView(),
+              );
             },
           ),
           const SizedBox(height: 10),

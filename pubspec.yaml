@@ -47,6 +47,7 @@ dependencies:
   flutter_downloader: ^1.11.8
   path: ^1.9.0
   lottie: ^3.0.0
+  webview_flutter: ^4.10.0
 
 
 
