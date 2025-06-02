@@ -56,7 +56,7 @@ class SplashController extends GetxController {
 
     // Check for token first
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('auth_token');
+    final token = prefs.getString('access_token');
 
     bool hasCompletedOnboarding = storage.read('onboarding_completed') ?? false;
     //bool hasCompletedLanguageSelection = storage.read('language_first_completed') ?? false;
@@ -66,7 +66,7 @@ class SplashController extends GetxController {
     Future.delayed(const Duration(seconds: 2), () {
       if (token != null && token.isNotEmpty) {
         print("Token found, navigating to Home");
-        Get.offAllNamed(Routes.HOME);
+        Get.offAllNamed(Routes.BOTTOM_NAV_HOME);
       } else if (!hasCompletedOnboarding) {
         print("Navigating to Onboarding");
         Get.offAllNamed(Routes.ONBOARDING);

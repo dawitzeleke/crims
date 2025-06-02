@@ -663,7 +663,7 @@ class _ProfileViewState extends State<ProfileView> {
 
   void _logout() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('token');
+    await prefs.remove('access_token');
     await prefs.remove('customer_id');
     await prefs.remove('full_name');
     await prefs.remove('phone_number');

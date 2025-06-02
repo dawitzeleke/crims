@@ -1,154 +1,148 @@
 import 'dart:convert';
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../routes/app_pages.dart';
 
 class LoginController extends GetxController {
+  var emailError = ''.obs;
+  TextEditingController emailController = TextEditingController();
+  var passwordError = ''.obs;
+  TextEditingController passwordController = TextEditingController();
   var isPasswordHidden = true.obs;
   var isLoading = false.obs;
-  var isEmailValid = true.obs;
-  var isEmailEmpty = false.obs;
-
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
 
   final Dio _dio = Dio(BaseOptions(
     baseUrl: 'https://user-crims.aii.et',
-    connectTimeout: const Duration(seconds: 15), // Increased timeout
-    receiveTimeout: const Duration(seconds: 15),
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json', // Ensure server returns JSON
+    connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 10),
+    headers: {'Content-Type': 'application/json'},
+    followRedirects: true,
+    maxRedirects: 5,
+    validateStatus: (status) {
+      return status != null && (status >= 200 && status < 300 || status == 301);
     },
-    validateStatus: (status) => true, // Allow all status codes to be handled
   ));
+
+  @override
+  void onInit() {
+    super.onInit();
+    checkLoginStatus();
+  }
 
   void togglePasswordVisibility() {
     isPasswordHidden.value = !isPasswordHidden.value;
   }
 
-  // Validate email
-  void validateEmail() {
-    final email = emailController.text.trim();
-    if (email.isEmpty) {
-      isEmailEmpty.value = true;
-      isEmailValid.value = false;
+  // Validate form inputs
+  bool _validateForm() {
+    bool hasErrors = false;
+
+    // Email Validation
+    if (emailController.text.isEmpty || !GetUtils.isEmail(emailController.text)) {
+      emailError.value = 'Invalid email address';
+      hasErrors = true;
     } else {
-      isEmailValid.value = GetUtils.isEmail(email);
-      isEmailEmpty.value = false;
+      emailError.value = '';
     }
+
+    // Password Validation
+    if (passwordController.text.isEmpty) {
+      passwordError.value = 'Password is required';
+      hasErrors = true;
+    } else {
+      passwordError.value = '';
+    }
+
+    return !hasErrors;
   }
 
-  // Login method
+  // API call to login
   Future<void> login() async {
-    final email = emailController.text.trim();
-    final password = passwordController.text.trim();
-
-    // Validate inputs
-    if (email.isEmpty || password.isEmpty) {
-      _showSnackBar('Error', 'Please enter both email and password.', ContentType.failure);
-      return;
-    }
-
-    validateEmail();
-    if (!isEmailValid.value) {
-      _showSnackBar('Error', 'Please enter a valid email address.', ContentType.failure);
+    if (!_validateForm()) {
+      _showSnackBar(
+        'Error',
+        'Please fix the form errors before submitting.',
+        Colors.red,
+      );
       return;
     }
 
     isLoading.value = true;
-
     try {
       final response = await _dio.post(
-        '/api/user/token',
+        '/api/user/token/',
         data: {
-          'email': email,
-          'password': password,
+          'email': emailController.text.trim(),
+          'password': passwordController.text.trim(),
         },
       );
 
-      print('Login response status: ${response.statusCode}');
-      print('Login raw response: ${response.data}');
+      // Log the response for debugging
+      print('Response Status Code: ${response.statusCode}');
+      print('Response Data: ${jsonEncode(response.data)}');
+      print('Response Headers: ${response.headers}');
 
-      // Ensure response.data is a Map
-      dynamic responseBody = response.data;
-      if (responseBody is String) {
-        try {
-          responseBody = jsonDecode(responseBody);
-        } catch (e) {
-          print('Failed to parse login response as JSON: $e');
-          _showSnackBar('Error', 'Invalid server response format.', ContentType.failure);
-          return;
-        }
-      }
+      final responseBody = response.data is Map ? response.data as Map<String, dynamic> : null;
 
-      if (response.statusCode == 200 && responseBody is Map<String, dynamic>) {
-        final accessToken = responseBody['access'];
-        final refreshToken = responseBody['refresh'];
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final accessToken = responseBody?['access'];
+        final refreshToken = responseBody?['refresh'];
 
         if (accessToken != null && refreshToken != null) {
-          // Store tokens in SharedPreferences
+          // Save tokens in SharedPreferences
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString('access_token', accessToken);
           await prefs.setString('refresh_token', refreshToken);
-          await prefs.setString('email', email);
 
-          _showSnackBar('Success', 'Login successful!', ContentType.success);
-          Get.offAllNamed(Routes.BOTTOM_NAV_HOME);
+          print('Showing success snackbar'); // Debug
+          _showSnackBar(
+            'Success',
+            'Login successful!',
+            Colors.green,
+          );
+          // Delay navigation to ensure snackbar is visible
+          await Future.delayed(const Duration(seconds: 3));
+          Get.offAllNamed(Routes.BOTTOM_NAV_HOME); // Adjust route as needed
         } else {
-          _showSnackBar('Error', 'Invalid response: Tokens missing.', ContentType.failure);
+          print('Showing error snackbar: Missing tokens'); // Debug
+          _showSnackBar(
+            'Error',
+            'Invalid response from server. Missing tokens.',
+            Colors.red,
+          );
         }
       } else {
-        String errorMessage = 'Login failed. Please try again.';
-        if (responseBody is Map<String, dynamic>) {
-          errorMessage = responseBody['message']?.toString() ??
-              responseBody['detail']?.toString() ??
-              errorMessage;
-        } else if (responseBody is String) {
-          errorMessage = responseBody;
-        }
-        _showSnackBar('Error', errorMessage, ContentType.failure);
+        final errorMessage = responseBody != null && responseBody.containsKey('message')
+            ? responseBody['message'].toString()
+            : 'Login failed. Please try again.';
+        print('Showing error snackbar: $errorMessage'); // Debug
+        _showSnackBar('Error', errorMessage, Colors.red);
       }
     } on DioException catch (e) {
-      print('Login DioException:');
-      print('Error type: ${e.type}');
-      print('Status code: ${e.response?.statusCode}');
-      print('Response data: ${e.response?.data}');
-      print('Error message: ${e.message}');
+      // Log the error for debugging
+      print('DioException: ${e.message}');
+      print('DioException Response Data: ${jsonEncode(e.response?.data)}');
+      print('DioException Response Headers: ${e.response?.headers}');
 
-      String errorMessage = 'Something went wrong. Please try again.';
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.receiveTimeout ||
-          e.type == DioExceptionType.sendTimeout) {
-        errorMessage = 'Connection timeout. Please check your internet connection.';
-      } else if (e.type == DioExceptionType.connectionError) {
-        errorMessage = 'Network error. Unable to reach the server.';
-      } else if (e.response != null) {
-        dynamic errorData = e.response!.data;
-        if (errorData is String) {
-          try {
-            errorData = jsonDecode(errorData);
-          } catch (_) {
-            errorMessage = errorData;
-          }
+      String errorMessage = 'Failed to connect to the server.';
+      if (e.response?.data != null) {
+        final errorData = e.response!.data is Map ? e.response!.data as Map<String, dynamic> : null;
+        errorMessage = errorData != null && errorData.containsKey('message')
+            ? errorData['message'].toString()
+            : 'Invalid credentials or server error.';
+        if (e.response?.statusCode == 401) {
+          errorMessage = 'Invalid email or password.';
         }
-        if (errorData is Map<String, dynamic>) {
-          errorMessage = errorData['message']?.toString() ??
-              errorData['detail']?.toString() ??
-              'Login failed with status ${e.response!.statusCode}.';
-        } else {
-          errorMessage = errorData?.toString() ?? errorMessage;
-        }
-      } else if (e.type == DioExceptionType.badCertificate) {
-        errorMessage = 'SSL certificate error. Please contact support.';
       }
-      _showSnackBar('Error', errorMessage, ContentType.failure);
+      print('Showing Dio error snackbar: $errorMessage'); // Debug
+      _showSnackBar('Error', errorMessage, Colors.red);
     } catch (e) {
-      print('Login unexpected error: $e');
-      _showSnackBar('Error', 'An unexpected error occurred: $e', ContentType.failure);
+      print('Unexpected Error: $e');
+      print('Showing unexpected error snackbar'); // Debug
+      _showSnackBar('Error', 'An unexpected error occurred.', Colors.red);
     } finally {
       isLoading.value = false;
     }
@@ -159,53 +153,42 @@ class LoginController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     final accessToken = prefs.getString('access_token');
 
-    if (accessToken != null) {
-      Get.offAllNamed(Routes.BOTTOM_NAV_HOME);
+    if (accessToken != null && accessToken.isNotEmpty) {
+      print('Valid token found, navigating to home');
+      Get.offAllNamed(Routes.BOTTOM_NAV_HOME); // Adjust route as needed
     }
   }
 
-  // Helper method to show snackbar notifications
-  void _showSnackBar(String title, String message, ContentType type) {
-    final snackBar = SnackBar(
-      elevation: 0,
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: Colors.transparent,
-      content: AwesomeSnackbarContent(
-        title: title,
-        message: message,
-        contentType: type,
-        titleTextStyle: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-        messageTextStyle: TextStyle(
-          fontSize: 12,
-          color: Colors.white,
-        ),
-      ),
+  void _showSnackBar(String title, String message, Color backgroundColor) {
+    print('Attempting to show snackbar: $title - $message'); // Debug
+    Get.snackbar(
+      title,
+      message,
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: backgroundColor,
+      colorText: Colors.white,
+      duration: const Duration(seconds: 4),
+      margin: const EdgeInsets.all(16),
+      borderRadius: 8,
+      isDismissible: true,
+      animationDuration: const Duration(milliseconds: 300),
     );
-
-    ScaffoldMessenger.of(Get.context!)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(snackBar);
   }
 
   void showHelpToast() {
+    print('Showing help snackbar'); // Debug
     Get.snackbar(
       'Login Help',
       'Enter a valid email and password to log in. If you forgot your password, use the "Forgot Password" option.',
       snackPosition: SnackPosition.TOP,
-      duration: Duration(seconds: 3),
       backgroundColor: Colors.grey[800],
       colorText: Colors.white,
+      duration: const Duration(seconds: 4),
+      margin: const EdgeInsets.all(16),
+      borderRadius: 8,
+      isDismissible: true,
+      animationDuration: const Duration(milliseconds: 300),
     );
-  }
-
-  @override
-  void onInit() {
-    super.onInit();
-    checkLoginStatus();
   }
 
   @override

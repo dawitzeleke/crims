@@ -10,7 +10,7 @@ import '../../signup/views/signup_view.dart';
 import '../controllers/login_controller.dart';
 
 class LoginView extends GetView<LoginController> {
-  LoginView({super.key});
+   LoginView({super.key});
 
   void _showLanguageSelection(BuildContext context) {
     showModalBottomSheet(
@@ -148,6 +148,10 @@ class LoginView extends GetView<LoginController> {
               _showLanguageSelection(context);
             },
           ),
+          IconButton(
+            icon: Icon(Iconsax.message_question, color: TColors.secondary),
+            onPressed: controller.showHelpToast,
+          ),
         ],
       ),
       body: Center(
@@ -157,7 +161,7 @@ class LoginView extends GetView<LoginController> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Logo and Title Section
+              // Logo Section
               Column(
                 children: [
                   Image.asset(
@@ -168,7 +172,7 @@ class LoginView extends GetView<LoginController> {
                   ),
                 ],
               ),
-              // Input Field Container with Elevated Style
+              // Input Field Container
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -191,7 +195,13 @@ class LoginView extends GetView<LoginController> {
                         TextField(
                           controller: controller.emailController,
                           keyboardType: TextInputType.emailAddress,
-                          onChanged: (value) => controller.validateEmail(),
+                          onChanged: (value) {
+                            if (!GetUtils.isEmail(value)) {
+                              controller.emailError.value = 'Invalid email address';
+                            } else {
+                              controller.emailError.value = '';
+                            }
+                          },
                           decoration: InputDecoration(
                             labelText: 'Email',
                             filled: true,
@@ -213,48 +223,67 @@ class LoginView extends GetView<LoginController> {
                             contentPadding: const EdgeInsets.symmetric(
                                 vertical: 16, horizontal: 20),
                             prefixIcon: Icon(Iconsax.card_edit),
-                            errorText: controller.isEmailValid.value
-                                ? null
-                                : controller.isEmailEmpty.value
-                                ? 'Email is required'
-                                : 'Invalid email address',
                           ),
                         ),
-                        const SizedBox(height: 15),
+                        const SizedBox(height: 8),
+                        if (controller.emailError.isNotEmpty)
+                          Text(
+                            controller.emailError.value,
+                            style: const TextStyle(color: Colors.red, fontSize: 12),
+                          ),
                       ],
                     )),
+                    const SizedBox(height: 15),
                     // Password Field
-                    Obx(() => TextField(
-                      controller: controller.passwordController,
-                      obscureText: controller.isPasswordHidden.value,
-                      decoration: InputDecoration(
-                        labelText: 'Password',
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: Colors.grey.shade400,
-                            width: 1.5,
+                    Obx(() => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TextField(
+                          controller: controller.passwordController,
+                          obscureText: controller.isPasswordHidden.value,
+                          onChanged: (value) {
+                            if (value.isEmpty) {
+                              controller.passwordError.value = 'Password is required';
+                            } else {
+                              controller.passwordError.value = '';
+                            }
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide(
+                                color: Colors.grey.shade400,
+                                width: 1.5,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide(
+                                color: TColors.secondary,
+                                width: 2,
+                              ),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                                vertical: 16, horizontal: 20),
+                            prefixIcon: Icon(Iconsax.lock),
+                            suffixIcon: IconButton(
+                              icon: Icon(controller.isPasswordHidden.value
+                                  ? Iconsax.eye_slash
+                                  : Iconsax.eye),
+                              onPressed: controller.togglePasswordVisibility,
+                            ),
                           ),
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: TColors.secondary,
-                            width: 2,
+                        const SizedBox(height: 8),
+                        if (controller.passwordError.isNotEmpty)
+                          Text(
+                            controller.passwordError.value,
+                            style: const TextStyle(color: Colors.red, fontSize: 12),
                           ),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                            vertical: 16, horizontal: 20),
-                        prefixIcon: Icon(Iconsax.lock),
-                        suffixIcon: IconButton(
-                          icon: Icon(controller.isPasswordHidden.value
-                              ? Iconsax.eye_slash
-                              : Iconsax.eye),
-                          onPressed: controller.togglePasswordVisibility,
-                        ),
-                      ),
+                      ],
                     )),
                   ],
                 ),
@@ -275,14 +304,12 @@ class LoginView extends GetView<LoginController> {
                 ),
               ),
               const SizedBox(height: 20),
-              // Log In Button with Gradient
-              Obx(() => SizedBox(
+              // Log In Button
+              SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: controller.isLoading.value
-                      ? null
-                      : () {
+                  onPressed: () {
                     controller.login();
                   },
                   style: ElevatedButton.styleFrom(
@@ -303,22 +330,16 @@ class LoginView extends GetView<LoginController> {
                     ),
                     child: Container(
                       alignment: Alignment.center,
-                      child: controller.isLoading.value
-                          ? CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      )
+                      child: Obx(() => controller.isLoading.value
+                          ? CircularProgressIndicator(color: Colors.white)
                           : const Text(
                         'Log In',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.white,
-                        ),
-                      ),
+                        style: TextStyle(fontSize: 16, color: Colors.white),
+                      )),
                     ),
                   ),
                 ),
-              )),
+              ),
               const SizedBox(height: 10),
               // Sign-Up Button
               SizedBox(
@@ -337,10 +358,7 @@ class LoginView extends GetView<LoginController> {
                   ),
                   child: const Text(
                     'Sign Up',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: TColors.secondary,
-                    ),
+                    style: TextStyle(fontSize: 14, color: TColors.secondary),
                   ),
                 ),
               ),
@@ -349,19 +367,13 @@ class LoginView extends GetView<LoginController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
-                    Iconsax.information,
-                    color: TColors.secondary,
-                  ),
+                  const Icon(Iconsax.information, color: TColors.secondary),
                   const SizedBox(width: 8),
-                  const Flexible(
+                  Flexible(
                     child: Text(
                       'Please ensure your password is kept secure. Avoid sharing it with anyone and choose a strong combination of letters, numbers, and special characters to protect your account.',
                       textAlign: TextAlign.start,
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: Colors.grey, fontSize: 12),
                     ),
                   ),
                 ],
