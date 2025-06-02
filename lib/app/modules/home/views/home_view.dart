@@ -72,12 +72,12 @@ class HomeView extends StatelessWidget {
                       ),
                       onPressed: () => _showLanguageSelection(context, size),
                     ),
-                    IconButton(
-                      icon: Icon(Iconsax.notification, size: size.width * 0.05),
-                      onPressed: () {
-                        Get.to(() => NotificationView());
-                      },
-                    ),
+                    // IconButton(
+                    //   icon: Icon(Iconsax.notification, size: size.width * 0.05),
+                    //   onPressed: () {
+                    //     Get.to(() => NotificationView());
+                    //   },
+                    // ),
                   ],
                 ),
               ),
