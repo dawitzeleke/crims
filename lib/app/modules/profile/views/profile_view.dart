@@ -92,7 +92,7 @@ class _ProfileViewState extends State<ProfileView> {
                         padding: EdgeInsets.all(20),
                         children: [
                           Text(
-                            'Edit Profile',
+                            'Change Password',
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
@@ -537,8 +537,8 @@ class _ProfileViewState extends State<ProfileView> {
           _buildProfileSection(),
           const SizedBox(height: 20),
           _buildListTile(
-            icon: Iconsax.user_edit,
-            text: 'Edit Profile',
+            icon: Iconsax.password_check,
+            text: 'Change Password',
             onTap: _showEditProfileSheet,
           ),
           const SizedBox(height: 10),

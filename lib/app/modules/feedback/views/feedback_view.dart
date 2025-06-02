@@ -178,45 +178,55 @@ class FeedbackView extends GetView<FeedbackController> {
       isDismissible: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.5,
-          minChildSize: 0.4,
-          maxChildSize: 0.95,
-          builder: (BuildContext context, ScrollController scrollController) {
-            return Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 12,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
-              ),
-              child: SingleChildScrollView(
-                controller: scrollController,
-                child: Padding(
-                  padding: EdgeInsets.all(size.width * 0.04),
-                  child: Obx(() {
-                    // Determine the current dropdown level
-                    if (controller.selectedLevel1.value.isEmpty) {
-                      return _buildLevel1Dropdown(context, isExisting, size);
-                    } else if (controller.selectedLevel2.value.isEmpty &&
-                        (controller.dropdownStructure[controller.selectedLevel1.value]?.isNotEmpty ?? false)) {
-                      return _buildLevel2Dropdown(context, isExisting, size);
-                    } else if (controller.selectedSubLevel.value.isEmpty &&
-                        controller.selectedLevel2.value == 'Sub City Police Department') {
-                      return _buildSubLevelDropdown(context, isExisting, size);
-                    } else {
-                      return _buildComplaintForm(context, isExisting, size);
-                    }
-                  }),
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).pop(), // Close when tap outside
+          child: Stack(
+            children: [
+              GestureDetector(
+                onTap: () {}, // Prevents tap from propagating to outer GestureDetector
+                child: DraggableScrollableSheet(
+                  initialChildSize: 0.85,
+                  minChildSize: 0.4,
+                  maxChildSize: 0.95,
+                  builder: (BuildContext context, ScrollController scrollController) {
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 12,
+                            offset: const Offset(0, -2),
+                          ),
+                        ],
+                      ),
+                      child: SingleChildScrollView(
+                        controller: scrollController,
+                        child: Padding(
+                          padding: EdgeInsets.all(size.width * 0.04),
+                          child: Obx(() {
+                            if (controller.selectedLevel1.value.isEmpty) {
+                              return _buildLevel1Dropdown(context, isExisting, size);
+                            } else if (controller.selectedLevel2.value.isEmpty &&
+                                (controller.dropdownStructure[controller.selectedLevel1.value]?.isNotEmpty ?? false)) {
+                              return _buildLevel2Dropdown(context, isExisting, size);
+                            } else if (controller.selectedSubLevel.value.isEmpty &&
+                                controller.selectedLevel2.value == 'Sub City Police Department') {
+                              return _buildSubLevelDropdown(context, isExisting, size);
+                            } else {
+                              return _buildComplaintForm(context, isExisting, size);
+                            }
+                          }),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
-            );
-          },
+            ],
+          ),
         );
       },
     );
