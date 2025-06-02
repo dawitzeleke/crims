@@ -823,6 +823,15 @@ class FeedbackView extends GetView<FeedbackController> {
     controller.clearFields();
     final size = MediaQuery.of(context).size;
 
+    // Add a static case to existingCases before showing the sheet
+    if (!controller.existingCases.any((c) => c['caseNumber'] == 'CS/999/2025')) {
+      controller.existingCases.add({
+        'caseNumber': 'CS/999/2025',
+        'description': 'Static case: Theft investigation pending',
+        'courtCaseFiled': 'No',
+      });
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -830,171 +839,223 @@ class FeedbackView extends GetView<FeedbackController> {
       isDismissible: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.6,
-          minChildSize: 0.4,
-          maxChildSize: 0.95,
-          builder: (BuildContext context, ScrollController scrollController) {
-            return Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 12,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
-              ),
-              child: SingleChildScrollView(
-                controller: scrollController,
-                child: Padding(
-                  padding: EdgeInsets.all(size.width * 0.04),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: size.width * 0.1,
-                          height: 4,
-                          margin: EdgeInsets.only(top: size.height * 0.015),
-                          decoration: BoxDecoration(
-                            color: Colors.grey[300],
-                            borderRadius: BorderRadius.circular(2),
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).pop(), // Close when tap outside
+          child: Stack(
+            children: [
+              GestureDetector(
+                onTap: () {}, // Prevent dismiss when tapping inside the sheet
+                child: DraggableScrollableSheet(
+                  initialChildSize: 0.85,
+                  minChildSize: 0.4,
+                  maxChildSize: 0.95,
+                  builder: (BuildContext context, ScrollController scrollController) {
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 12,
+                            offset: const Offset(0, -2),
                           ),
-                        ),
+                        ],
                       ),
-                      SizedBox(height: size.height * 0.02),
-                      Text(
-                        'Existing Complaint',
-                        style: TextStyle(
-                          fontSize: size.width * 0.05,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      SizedBox(height: size.height * 0.01),
-                      Text(
-                        'Enter your case number or select an existing case.',
-                        style: TextStyle(
-                          fontSize: size.width * 0.035,
-                          color: Colors.grey,
-                        ),
-                      ),
-                      SizedBox(height: size.height * 0.025),
-                      TextField(
-                        onChanged: (value) => controller.caseNumber.value = value,
-                        decoration: InputDecoration(
-                          labelText: 'Case Number',
-                          hintText: 'e.g., CS/456/2025',
-                          prefixIcon: Icon(Iconsax.document,
-                              color: Colors.blue[800], size: size.width * 0.06),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.grey[300]!),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.blue[800]!, width: 2),
-                          ),
-                          filled: true,
-                          fillColor: Colors.grey[50],
-                        ),
-                      ),
-                      SizedBox(height: size.height * 0.025),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            if (controller.validateCaseNumber()) {
-                              Get.back();
-                              _showDropdownSheet(context, isExisting: true);
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue[800],
-                            padding: EdgeInsets.symmetric(vertical: size.height * 0.02),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            elevation: 2,
-                          ),
-                          child: Text(
-                            'Go',
-                            style: TextStyle(
-                              fontSize: size.width * 0.04,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: size.height * 0.02),
-                      Text(
-                        'Existing Cases',
-                        style: TextStyle(
-                          fontSize: size.width * 0.045,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      Obx(() => ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: controller.existingCases.length,
-                        itemBuilder: (context, index) {
-                          final caseData = controller.existingCases[index];
-                          return GestureDetector(
-                            onTap: () {
-                              controller.caseNumber.value = caseData['caseNumber'] as String;
-                              controller.complaintDescription.value = caseData['description'] as String;
-                              controller.attachmentFile.value = null; // Reset file
-                              controller.courtCaseFiled.value = caseData['courtCaseFiled'] as String;
-                              Get.back();
-                              _showDropdownSheet(context, isExisting: true);
-                            },
-                            child: Container(
-                              margin: EdgeInsets.symmetric(vertical: size.height * 0.01),
-                              padding: EdgeInsets.all(size.width * 0.03),
-                              decoration: BoxDecoration(
-                                color: Colors.grey[50],
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.grey[200]!),
+                      child: SingleChildScrollView(
+                        controller: scrollController,
+                        child: Padding(
+                          padding: EdgeInsets.all(size.width * 0.04),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Center(
+                                child: Container(
+                                  width: size.width * 0.1,
+                                  height: 4,
+                                  margin: EdgeInsets.only(top: size.height * 0.015),
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[300],
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Case: ${caseData['caseNumber']}',
+                              SizedBox(height: size.height * 0.02),
+                              Text(
+                                'Existing Complaint',
+                                style: TextStyle(
+                                  fontSize: size.width * 0.05,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              SizedBox(height: size.height * 0.01),
+                              Text(
+                                'Enter your case number or select an existing case.',
+                                style: TextStyle(
+                                  fontSize: size.width * 0.035,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              SizedBox(height: size.height * 0.025),
+                              TextField(
+                                onChanged: (value) => controller.caseNumber.value = value,
+                                decoration: InputDecoration(
+                                  labelText: 'Case Number',
+                                  hintText: 'e.g., CS/456/2025',
+                                  prefixIcon: Icon(Iconsax.document,
+                                      color: Colors.blue[800], size: size.width * 0.06),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: BorderSide(color: Colors.grey[300]!),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: BorderSide(color: Colors.blue[800]!, width: 2),
+                                  ),
+                                  filled: true,
+                                  fillColor: Colors.grey[50],
+                                ),
+                              ),
+                              SizedBox(height: size.height * 0.025),
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    if (controller.validateCaseNumber()) {
+                                      Get.back();
+                                      _showDropdownSheet(context, isExisting: true);
+                                    }
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.blue[800],
+                                    padding: EdgeInsets.symmetric(vertical: size.height * 0.02),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    elevation: 2,
+                                  ),
+                                  child: Text(
+                                    'Go',
                                     style: TextStyle(
                                       fontSize: size.width * 0.04,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.black87,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
                                     ),
                                   ),
-                                  SizedBox(height: size.height * 0.005),
-                                  Text(
-                                    'Description: ${caseData['description']}',
-                                    style: TextStyle(
-                                      fontSize: size.width * 0.035,
-                                      color: Colors.grey[600],
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
+                                ),
                               ),
-                            ),
-                          );
-                        },
-                      )),
-                    ],
-                  ),
+                              SizedBox(height: size.height * 0.02),
+                              Text(
+                                'Existing Cases',
+                                style: TextStyle(
+                                  fontSize: size.width * 0.045,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              Obx(() => ListView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: controller.existingCases.length,
+                                itemBuilder: (context, index) {
+                                  final caseData = controller.existingCases[index];
+                                  return GestureDetector(
+                                    onTap: () {
+                                      controller.caseNumber.value = caseData['caseNumber'] as String;
+                                      controller.complaintDescription.value = caseData['description'] as String;
+                                      controller.attachmentFile.value = null; // Reset file
+                                      controller.courtCaseFiled.value = caseData['courtCaseFiled'] as String;
+                                      Get.back();
+                                      _showDropdownSheet(context, isExisting: true);
+                                    },
+                                    child: Container(
+                                      margin: EdgeInsets.symmetric(vertical: size.height * 0.01),
+                                      padding: EdgeInsets.all(size.width * 0.04),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(16),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.blue[50]!.withOpacity(0.5),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                        border: Border.all(color: Colors.blue[100]!),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Icon(Icons.folder_open, color: Colors.blue[800], size: size.width * 0.06),
+                                              SizedBox(width: size.width * 0.03),
+                                              Expanded(
+                                                child: Text(
+                                                  'Case: ${caseData['caseNumber']}',
+                                                  style: TextStyle(
+                                                    fontSize: size.width * 0.045,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: Colors.blue[900],
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          SizedBox(height: size.height * 0.008),
+                                          Text(
+                                            'Description: ${caseData['description']}',
+                                            style: TextStyle(
+                                              fontSize: size.width * 0.035,
+                                              color: Colors.grey[700],
+                                            ),
+                                            maxLines: 3,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          SizedBox(height: size.height * 0.008),
+                                          Align(
+                                            alignment: Alignment.bottomRight,
+                                            child: Container(
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal: size.width * 0.03,
+                                                vertical: size.height * 0.005,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: caseData['courtCaseFiled'] == 'Yes'
+                                                    ? Colors.green[100]
+                                                    : Colors.red[100],
+                                                borderRadius: BorderRadius.circular(12),
+                                              ),
+                                              child: Text(
+                                                'Court Filed: ${caseData['courtCaseFiled']}',
+                                                style: TextStyle(
+                                                  fontSize: size.width * 0.03,
+                                                  color: caseData['courtCaseFiled'] == 'Yes'
+                                                      ? Colors.green[800]
+                                                      : Colors.red[800],
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              )),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
-            );
-          },
+            ],
+          ),
         );
       },
     );
