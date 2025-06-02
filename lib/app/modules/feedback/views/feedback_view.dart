@@ -823,14 +823,13 @@ class FeedbackView extends GetView<FeedbackController> {
     controller.clearFields();
     final size = MediaQuery.of(context).size;
 
-    // Add a static case to existingCases before showing the sheet
-    if (!controller.existingCases.any((c) => c['caseNumber'] == 'CS/999/2025')) {
-      controller.existingCases.add({
-        'caseNumber': 'CS/999/2025',
-        'description': 'Static case: Theft investigation pending',
-        'courtCaseFiled': 'No',
-      });
-    }
+    // Add one more static case to the controller's existing cases
+    controller.existingCases.add({
+      'caseNumber': 'CS/789/2025',
+      'description': 'Contract dispute with supplier over delayed delivery',
+      'courtCaseFiled': 'Pending',
+      'status': 'In Progress'
+    });
 
     showModalBottomSheet(
       context: context,
@@ -841,64 +840,66 @@ class FeedbackView extends GetView<FeedbackController> {
       builder: (context) {
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => Navigator.of(context).pop(), // Close when tap outside
+          onTap: () => Navigator.of(context).pop(),
           child: Stack(
             children: [
               GestureDetector(
-                onTap: () {}, // Prevent dismiss when tapping inside the sheet
+                onTap: () {},
                 child: DraggableScrollableSheet(
-                  initialChildSize: 0.85,
+                  initialChildSize: 0.90,
                   minChildSize: 0.4,
                   maxChildSize: 0.95,
                   builder: (BuildContext context, ScrollController scrollController) {
                     return Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 12,
-                            offset: const Offset(0, -2),
+                            color: Colors.black.withOpacity(0.15),
+                            blurRadius: 16,
+                            offset: const Offset(0, -4),
                           ),
                         ],
                       ),
                       child: SingleChildScrollView(
                         controller: scrollController,
                         child: Padding(
-                          padding: EdgeInsets.all(size.width * 0.04),
+                          padding: EdgeInsets.all(size.width * 0.05),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Center(
                                 child: Container(
-                                  width: size.width * 0.1,
-                                  height: 4,
+                                  width: size.width * 0.12,
+                                  height: 5,
                                   margin: EdgeInsets.only(top: size.height * 0.015),
                                   decoration: BoxDecoration(
                                     color: Colors.grey[300],
-                                    borderRadius: BorderRadius.circular(2),
+                                    borderRadius: BorderRadius.circular(3),
                                   ),
                                 ),
                               ),
-                              SizedBox(height: size.height * 0.02),
-                              Text(
-                                'Existing Complaint',
-                                style: TextStyle(
-                                  fontSize: size.width * 0.05,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black87,
-                                ),
-                              ),
-                              SizedBox(height: size.height * 0.01),
-                              Text(
-                                'Enter your case number or select an existing case.',
-                                style: TextStyle(
-                                  fontSize: size.width * 0.035,
-                                  color: Colors.grey,
-                                ),
-                              ),
                               SizedBox(height: size.height * 0.025),
+                              Text(
+                                'Existing Complaints',
+                                style: TextStyle(
+                                  fontSize: size.width * 0.055,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.black87,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                              SizedBox(height: size.height * 0.015),
+                              Text(
+                                'Enter your case number or select an existing case below.',
+                                style: TextStyle(
+                                  fontSize: size.width * 0.038,
+                                  color: Colors.grey[600],
+                                  height: 1.4,
+                                ),
+                              ),
+                              SizedBox(height: size.height * 0.03),
                               TextField(
                                 onChanged: (value) => controller.caseNumber.value = value,
                                 decoration: InputDecoration(
@@ -907,18 +908,22 @@ class FeedbackView extends GetView<FeedbackController> {
                                   prefixIcon: Icon(Iconsax.document,
                                       color: Colors.blue[800], size: size.width * 0.06),
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(16),
                                     borderSide: BorderSide(color: Colors.grey[300]!),
                                   ),
                                   focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(16),
                                     borderSide: BorderSide(color: Colors.blue[800]!, width: 2),
                                   ),
                                   filled: true,
                                   fillColor: Colors.grey[50],
+                                  contentPadding: EdgeInsets.symmetric(
+                                    vertical: size.height * 0.02,
+                                    horizontal: size.width * 0.04,
+                                  ),
                                 ),
                               ),
-                              SizedBox(height: size.height * 0.025),
+                              SizedBox(height: size.height * 0.03),
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(
@@ -930,31 +935,33 @@ class FeedbackView extends GetView<FeedbackController> {
                                   },
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.blue[800],
-                                    padding: EdgeInsets.symmetric(vertical: size.height * 0.02),
+                                    padding: EdgeInsets.symmetric(vertical: size.height * 0.022),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(16),
                                     ),
-                                    elevation: 2,
+                                    elevation: 3,
+                                    shadowColor: Colors.blue[200],
                                   ),
                                   child: Text(
-                                    'Go',
+                                    'Submit',
                                     style: TextStyle(
-                                      fontSize: size.width * 0.04,
-                                      fontWeight: FontWeight.bold,
+                                      fontSize: size.width * 0.045,
+                                      fontWeight: FontWeight.w600,
                                       color: Colors.white,
                                     ),
                                   ),
                                 ),
                               ),
-                              SizedBox(height: size.height * 0.02),
+                              SizedBox(height: size.height * 0.03),
                               Text(
-                                'Existing Cases',
+                                'Your Cases',
                                 style: TextStyle(
-                                  fontSize: size.width * 0.045,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: size.width * 0.048,
+                                  fontWeight: FontWeight.w600,
                                   color: Colors.black87,
                                 ),
                               ),
+                              SizedBox(height: size.height * 0.015),
                               Obx(() => ListView.builder(
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
@@ -965,7 +972,7 @@ class FeedbackView extends GetView<FeedbackController> {
                                     onTap: () {
                                       controller.caseNumber.value = caseData['caseNumber'] as String;
                                       controller.complaintDescription.value = caseData['description'] as String;
-                                      controller.attachmentFile.value = null; // Reset file
+                                      controller.attachmentFile.value = null;
                                       controller.courtCaseFiled.value = caseData['courtCaseFiled'] as String;
                                       Get.back();
                                       _showDropdownSheet(context, isExisting: true);
@@ -974,69 +981,68 @@ class FeedbackView extends GetView<FeedbackController> {
                                       margin: EdgeInsets.symmetric(vertical: size.height * 0.01),
                                       padding: EdgeInsets.all(size.width * 0.04),
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
+                                        gradient: LinearGradient(
+                                          colors: [Colors.grey[50]!, Colors.white],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
                                         borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(color: Colors.grey[200]!),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Colors.blue[50]!.withOpacity(0.5),
+                                            color: Colors.black.withOpacity(0.05),
                                             blurRadius: 8,
-                                            offset: const Offset(0, 3),
+                                            offset: const Offset(0, 2),
                                           ),
                                         ],
-                                        border: Border.all(color: Colors.blue[100]!),
                                       ),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                      child: Row(
                                         children: [
-                                          Row(
-                                            children: [
-                                              Icon(Icons.folder_open, color: Colors.blue[800], size: size.width * 0.06),
-                                              SizedBox(width: size.width * 0.03),
-                                              Expanded(
-                                                child: Text(
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
                                                   'Case: ${caseData['caseNumber']}',
                                                   style: TextStyle(
-                                                    fontSize: size.width * 0.045,
-                                                    fontWeight: FontWeight.w700,
-                                                    color: Colors.blue[900],
+                                                    fontSize: size.width * 0.042,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Colors.black87,
                                                   ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                          SizedBox(height: size.height * 0.008),
-                                          Text(
-                                            'Description: ${caseData['description']}',
-                                            style: TextStyle(
-                                              fontSize: size.width * 0.035,
-                                              color: Colors.grey[700],
-                                            ),
-                                            maxLines: 3,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          SizedBox(height: size.height * 0.008),
-                                          Align(
-                                            alignment: Alignment.bottomRight,
-                                            child: Container(
-                                              padding: EdgeInsets.symmetric(
-                                                horizontal: size.width * 0.03,
-                                                vertical: size.height * 0.005,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: caseData['courtCaseFiled'] == 'Yes'
-                                                    ? Colors.green[100]
-                                                    : Colors.red[100],
-                                                borderRadius: BorderRadius.circular(12),
-                                              ),
-                                              child: Text(
-                                                'Court Filed: ${caseData['courtCaseFiled']}',
-                                                style: TextStyle(
-                                                  fontSize: size.width * 0.03,
-                                                  color: caseData['courtCaseFiled'] == 'Yes'
-                                                      ? Colors.green[800]
-                                                      : Colors.red[800],
-                                                  fontWeight: FontWeight.w600,
+                                                SizedBox(height: size.height * 0.01),
+                                                Text(
+                                                  'Description: ${caseData['description']}',
+                                                  style: TextStyle(
+                                                    fontSize: size.width * 0.036,
+                                                    color: Colors.grey[700],
+                                                    height: 1.3,
+                                                  ),
+                                                  maxLines: 2,
+                                                  overflow: TextOverflow.ellipsis,
                                                 ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: size.width * 0.03,
+                                              vertical: size.height * 0.008,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: caseData['status'] == 'In Progress'
+                                                  ? Colors.blue[100]
+                                                  : Colors.green[100],
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: Text(
+                                              caseData['status'] ?? 'Pending',
+                                              style: TextStyle(
+                                                fontSize: size.width * 0.032,
+                                                color: caseData['status'] == 'In Progress'
+                                                    ? Colors.blue[800]
+                                                    : Colors.green[800],
+                                                fontWeight: FontWeight.w500,
                                               ),
                                             ),
                                           ),
