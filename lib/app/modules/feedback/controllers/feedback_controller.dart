@@ -1,38 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
+import 'package:file_picker/file_picker.dart';
+import 'dart:io';
 
 class FeedbackController extends GetxController {
-  var referenceNumber = ''.obs;
   var caseNumber = ''.obs;
-  var complainantName = ''.obs;
-  var serviceDepartment = ''.obs;
-  var branchInstitution = ''.obs;
   var complaintDescription = ''.obs;
-  var appendix = ''.obs;
-  var satisfactionLevel = 0.obs;
-  var isCaseClosed = false.obs;
+  var attachmentFile = Rxn<File>(); // File picker
+  var courtCaseFiled = ''.obs; // Text field
+  var selectedLevel1 = ''.obs;
+  var selectedLevel2 = ''.obs;
+  var selectedSubLevel = ''.obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-  }
-
-  @override
-  void onClose() {
-    super.onClose();
-  }
-
-  bool validateReferenceNumber() {
-    if (referenceNumber.value.isEmpty) {
-      Get.snackbar('Error', 'Please enter a reference number',
-          snackPosition: SnackPosition.TOP, backgroundColor: Colors.red);
-      return false;
+  // Sample static existing case
+  final existingCases = [
+    {
+      'caseNumber': 'CS/456/2025',
+      'description': 'Sample complaint about delayed case processing',
+      'attachment': 'doc_456.pdf',
+      'courtCaseFiled': 'Court Case #12345',
     }
-    print('Reference Number Validated: ${referenceNumber.value}');
-    // Simulate case status (e.g., closed for demo)
-    isCaseClosed.value = true; // Set to true to enable rating for demo
-    return true;
-  }
+  ].obs;
+
+  // Dropdown structure
+  final Map<String, List<String>> dropdownStructure = {
+    'DireDawa MoJ Branch': ['Diredawa Police Commission', 'DireDawa Police Station'],
+    'Ethiopian Federal Police': [],
+    'Addis Ababa Police Commission': ['Police Station 1', 'Police Station N'],
+    'MoJ One Branch': ['Police Station N', 'Sub City Police Department'],
+    'MoJ N Branch': ['Police Station 1', 'Police Station N'],
+  };
+
+  // Sub-level structure with unique values
+  final Map<String, List<String>> subLevelStructure = {
+    'Sub City Police Department': ['Police Station 1', 'Police Station 2', 'Police Station N'],
+  };
 
   bool validateCaseNumber() {
     if (caseNumber.value.isEmpty) {
@@ -40,45 +43,52 @@ class FeedbackController extends GetxController {
           snackPosition: SnackPosition.TOP, backgroundColor: Colors.red);
       return false;
     }
-    print('Case Number Validated: ${caseNumber.value}');
     return true;
   }
 
-  void submitComplaint() {
-    if (complainantName.value.isEmpty ||
-        serviceDepartment.value.isEmpty ||
-        branchInstitution.value.isEmpty ||
-        complaintDescription.value.isEmpty) {
-      Get.snackbar('Error', 'Please fill in all required fields',
+  bool validateComplaintForm() {
+    if (complaintDescription.value.isEmpty || selectedLevel1.value.isEmpty) {
+      Get.snackbar('Error', 'Please fill in the description and select a category',
           snackPosition: SnackPosition.TOP, backgroundColor: Colors.red);
-    } else {
-      // Handle submission logic here (e.g., API call)
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> pickFile() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf', 'doc', 'docx', 'jpg', 'png'],
+    );
+    if (result != null && result.files.single.path != null) {
+      attachmentFile.value = File(result.files.single.path!);
+      Get.snackbar('Success', 'File selected: ${result.files.single.name}',
+          snackPosition: SnackPosition.TOP, backgroundColor: Colors.green);
+    }
+  }
+
+  void submitComplaint() {
+    if (validateComplaintForm()) {
       print('Complaint Submitted:');
-      print('Complainant Name: ${complainantName.value}');
-      print('Service Department: ${serviceDepartment.value}');
-      print('Branch/Institution: ${branchInstitution.value}');
+      print('Level 1: ${selectedLevel1.value}');
+      print('Level 2: ${selectedLevel2.value}');
+      print('Sub-Level: ${selectedSubLevel.value}');
       print('Description: ${complaintDescription.value}');
-      print('Appendix: ${appendix.value}');
-      Get.back(); // Close the sheet
+      print('Attachment: ${attachmentFile.value?.path ?? 'None'}');
+      print('Court Case Filed: ${courtCaseFiled.value}');
+      Get.back();
       Get.snackbar('Success', 'Complaint submitted successfully',
           snackPosition: SnackPosition.TOP, backgroundColor: Colors.green);
     }
   }
 
-  void setSatisfactionLevel(int level) {
-    satisfactionLevel.value = level;
-    print('Satisfaction Level Set: $level');
-  }
-
   void clearFields() {
-    referenceNumber.value = '';
     caseNumber.value = '';
-    complainantName.value = '';
-    serviceDepartment.value = '';
-    branchInstitution.value = '';
     complaintDescription.value = '';
-    appendix.value = '';
-    satisfactionLevel.value = 0;
-    isCaseClosed.value = false;
+    attachmentFile.value = null;
+    courtCaseFiled.value = '';
+    selectedLevel1.value = '';
+    selectedLevel2.value = '';
+    selectedSubLevel.value = '';
   }
 }

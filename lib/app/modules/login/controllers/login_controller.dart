@@ -1,252 +1,166 @@
-// import 'dart:io';
-// import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
-// import 'package:dio/dio.dart';
-// import 'package:flutter/cupertino.dart';
-// import 'package:flutter/material.dart';
-// import 'package:get/get.dart';
-// import 'package:shared_preferences/shared_preferences.dart';
-//
-// import '../../../routes/app_pages.dart';
-// import '../../../utils/constants/config.dart';
-// import '../../home/controllers/home_controller.dart';
-// import '../../home/views/home_view.dart';
-//
-// class LoginController extends GetxController {
-//   var isPasswordHidden = true.obs;
-//   final phoneController = TextEditingController();
-//   final passwordController = TextEditingController();
-//   var showPasswordField = false.obs; // Track whether the password field is shown
-//   var isPhoneValid = true.obs; // Track phone validation status
-//   var isPhoneEmpty = false.obs; // Track if phone number is empty
-//   var isLoading = false.obs; // Track loading state
-//
-//
-//   final Dio _dio = Dio();
-//
-//
-//   void togglePasswordVisibility() {
-//     isPasswordHidden.value = !isPasswordHidden.value;
-//   }
-//
-//   // Validate phone number for Ethiopian format
-//   void validatePhoneNumber() {
-//     final phone = phoneController.text;
-//
-//     // Check if phone number is empty
-//     if (phone.isEmpty) {
-//       isPhoneEmpty.value = true;
-//       isPhoneValid.value = false;
-//     } else {
-//       // Regular expression for validating Ethiopian phone numbers
-//       final phoneRegex = RegExp(r'^(?:\+251|0)?9\d{8}$'); // Matches +2519 or 0912345678 format
-//       isPhoneValid.value = phoneRegex.hasMatch(phone);
-//       isPhoneEmpty.value = false;
-//     }
-//   }
-//
-//   Future<void> login() async {
-//     final phone = phoneController.text.trim();
-//     final password = passwordController.text.trim();
-//
-//     if (phone.isEmpty || password.isEmpty) {
-//       _showSnackBar('Error', 'Please enter both phone number and password.', ContentType.failure);
-//       return;
-//     }
-//
-//     try {
-//       isLoading.value = true;
-//
-//       // Make the API request to the provided endpoint
-//       final response = await _dio.post(
-//         '${Config.baseUrl}/api/customer-accounts/login', // Update API endpoint
-//         data: {
-//           'phone_number': phone, // Use 'phone_number' as per the new API
-//           'password': password,
-//         },
-//       );
-//
-//       final data = response.data;
-//       final token = data['token'];
-//       final customer = data['customer'];
-//
-//       if (token != null && customer != null) {
-//         // Store the token and customer details in SharedPreferences
-//         final prefs = await SharedPreferences.getInstance();
-//         await prefs.setString('token', token);
-//         await prefs.setString('customer_id', customer['customer_id']);
-//         await prefs.setString('full_name', customer['full_name']);
-//         await prefs.setString('phone_number', customer['phone_number']);
-//
-//         _showSnackBar('Success', 'Login successful!', ContentType.success);
-//
-//         // Navigate to the home page
-//         Get.offAllNamed(Routes.HOME);
-//       } else {
-//         _showSnackBar('Error', 'Invalid credentials or incomplete data received.', ContentType.failure);
-//       }
-//     } on DioException catch (e) {
-//       final errorMessage = e.response?.data['message'] ?? 'Login failed. Please try again.';
-//       _showSnackBar('Error', errorMessage, ContentType.failure);
-//     } finally {
-//       isLoading.value = false;
-//     }
-//   }
-//
-//
-//
-//   void _showSnackBar(String title, String message, ContentType type) {
-//     final snackBar = SnackBar(
-//       /// Set properties for best effect
-//       elevation: 0,
-//       behavior: SnackBarBehavior.floating,
-//       backgroundColor: Colors.transparent,
-//       //margin: const EdgeInsets.only(top: 50, left: 16, right: 16), // Moves snackbar to the top
-//       content: AwesomeSnackbarContent(
-//         title: title,
-//         message: message,
-//
-//         /// Change contentType for different variants
-//         contentType: type,
-//
-//         /// Customize the text style for title and message
-//         titleTextStyle: TextStyle(
-//           fontSize: 14, // Set the font size for title (smaller)
-//           fontWeight: FontWeight.bold, // Optional: Adjust weight for title
-//           color: Colors.white, // Title color (can be changed)
-//         ),
-//         messageTextStyle: TextStyle(
-//           fontSize: 12, // Set the font size for the message (smaller)
-//           color: Colors.white, // Message color (can be changed)
-//         ),
-//       ),
-//     );
-//
-//     ScaffoldMessenger.of(Get.context!)
-//       ..hideCurrentSnackBar()
-//       ..showSnackBar(snackBar);
-//   }
-//
-//
-//
-//   // Check if a valid token exists in SharedPreferences
-//   Future<void> checkLoginStatus() async {
-//     final prefs = await SharedPreferences.getInstance();
-//     final token = prefs.getString('token');
-//
-//     if (token != null) {
-//       // Navigate directly to home if token exists
-//       Get.offAllNamed(Routes.HOME);
-//     }
-//   }
-//
-//   void testinside() {
-//     Get.put(HomeController()); // Register HomeController before navigation
-//     Get.to(HomeView());
-//   }
-//
-//
-//
-//   void showHelpToast() {
-//     Get.snackbar(
-//       'Login Help',
-//       'To log in, enter your phone number and password. If you forgot your password, use the "Forget Password" option.',
-//       snackPosition: SnackPosition.TOP,
-//       duration: Duration(seconds: 3),
-//       backgroundColor: Colors.grey[800],
-//       colorText: Colors.white,
-//     );
-//   }
-//
-//   @override
-//   void onInit() {
-//     super.onInit();
-//     //checkLoginStatus();
-//   }
-//
-//
-//   @override
-//   void onClose() {
-//     phoneController.dispose();
-//     passwordController.dispose();
-//     super.onClose();
-//   }
-// }
-
-
+import 'dart:convert';
+import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../routes/app_pages.dart';
 
 class LoginController extends GetxController {
   var isPasswordHidden = true.obs;
   var isLoading = false.obs;
-  var isPhoneValid = true.obs;
+  var isEmailValid = true.obs;
+  var isEmailEmpty = false.obs;
 
-  final phoneController = TextEditingController();
+  final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
-  final Map<String, Map<String, String>> roleCredentials = {
-    'director': {
-      'phone': '0912345678',
-      'password': '1212',
-      'route': Routes.BOTTOM_NAV_HOME,
+  final Dio _dio = Dio(BaseOptions(
+    baseUrl: 'https://user-crims.aii.et',
+    connectTimeout: const Duration(seconds: 15), // Increased timeout
+    receiveTimeout: const Duration(seconds: 15),
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json', // Ensure server returns JSON
     },
-  };
-  // Toggle password visibility
+    validateStatus: (status) => true, // Allow all status codes to be handled
+  ));
+
   void togglePasswordVisibility() {
     isPasswordHidden.value = !isPasswordHidden.value;
   }
 
-  // Validate Ethiopian phone number format
-  void validatePhoneNumber() {
-    final phone = phoneController.text.trim();
-    isPhoneValid.value = RegExp(r'^(?:\+251|0)?9\d{8}$').hasMatch(phone);
+  // Validate email
+  void validateEmail() {
+    final email = emailController.text.trim();
+    if (email.isEmpty) {
+      isEmailEmpty.value = true;
+      isEmailValid.value = false;
+    } else {
+      isEmailValid.value = GetUtils.isEmail(email);
+      isEmailEmpty.value = false;
+    }
   }
 
-  // Login method with static credentials
+  // Login method
   Future<void> login() async {
-    final phone = phoneController.text.trim();
+    final email = emailController.text.trim();
     final password = passwordController.text.trim();
 
-    // Check if fields are empty
-    if (phone.isEmpty || password.isEmpty) {
-      _showSnackBar('Error', 'Please enter both phone number and password.', ContentType.failure);
+    // Validate inputs
+    if (email.isEmpty || password.isEmpty) {
+      _showSnackBar('Error', 'Please enter both email and password.', ContentType.failure);
       return;
     }
 
-    // Validate phone number format
-    validatePhoneNumber();
-    if (!isPhoneValid.value) {
-      _showSnackBar('Error', 'Please enter a valid Ethiopian phone number.', ContentType.failure);
+    validateEmail();
+    if (!isEmailValid.value) {
+      _showSnackBar('Error', 'Please enter a valid email address.', ContentType.failure);
       return;
     }
 
     isLoading.value = true;
 
     try {
-      bool authenticated = false;
-      String? route;
+      final response = await _dio.post(
+        '/api/user/token',
+        data: {
+          'email': email,
+          'password': password,
+        },
+      );
 
-      for (var role in roleCredentials.keys) {
-        if (phone == roleCredentials[role]!['phone'] &&
-            password == roleCredentials[role]!['password']) {
-          authenticated = true;
-          route = roleCredentials[role]!['route'];
-          break;
+      print('Login response status: ${response.statusCode}');
+      print('Login raw response: ${response.data}');
+
+      // Ensure response.data is a Map
+      dynamic responseBody = response.data;
+      if (responseBody is String) {
+        try {
+          responseBody = jsonDecode(responseBody);
+        } catch (e) {
+          print('Failed to parse login response as JSON: $e');
+          _showSnackBar('Error', 'Invalid server response format.', ContentType.failure);
+          return;
         }
       }
 
-      if (authenticated && route != null) {
-        _showSnackBar('Success', 'Login successful!', ContentType.success);
-        Get.offAllNamed(route);
+      if (response.statusCode == 200 && responseBody is Map<String, dynamic>) {
+        final accessToken = responseBody['access'];
+        final refreshToken = responseBody['refresh'];
+
+        if (accessToken != null && refreshToken != null) {
+          // Store tokens in SharedPreferences
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('access_token', accessToken);
+          await prefs.setString('refresh_token', refreshToken);
+          await prefs.setString('email', email);
+
+          _showSnackBar('Success', 'Login successful!', ContentType.success);
+          Get.offAllNamed(Routes.BOTTOM_NAV_HOME);
+        } else {
+          _showSnackBar('Error', 'Invalid response: Tokens missing.', ContentType.failure);
+        }
       } else {
-        _showSnackBar('Error', 'Invalid phone number or password', ContentType.failure);
+        String errorMessage = 'Login failed. Please try again.';
+        if (responseBody is Map<String, dynamic>) {
+          errorMessage = responseBody['message']?.toString() ??
+              responseBody['detail']?.toString() ??
+              errorMessage;
+        } else if (responseBody is String) {
+          errorMessage = responseBody;
+        }
+        _showSnackBar('Error', errorMessage, ContentType.failure);
       }
+    } on DioException catch (e) {
+      print('Login DioException:');
+      print('Error type: ${e.type}');
+      print('Status code: ${e.response?.statusCode}');
+      print('Response data: ${e.response?.data}');
+      print('Error message: ${e.message}');
+
+      String errorMessage = 'Something went wrong. Please try again.';
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        errorMessage = 'Connection timeout. Please check your internet connection.';
+      } else if (e.type == DioExceptionType.connectionError) {
+        errorMessage = 'Network error. Unable to reach the server.';
+      } else if (e.response != null) {
+        dynamic errorData = e.response!.data;
+        if (errorData is String) {
+          try {
+            errorData = jsonDecode(errorData);
+          } catch (_) {
+            errorMessage = errorData;
+          }
+        }
+        if (errorData is Map<String, dynamic>) {
+          errorMessage = errorData['message']?.toString() ??
+              errorData['detail']?.toString() ??
+              'Login failed with status ${e.response!.statusCode}.';
+        } else {
+          errorMessage = errorData?.toString() ?? errorMessage;
+        }
+      } else if (e.type == DioExceptionType.badCertificate) {
+        errorMessage = 'SSL certificate error. Please contact support.';
+      }
+      _showSnackBar('Error', errorMessage, ContentType.failure);
     } catch (e) {
-      _showSnackBar('Error', 'An error occurred. Please try again.', ContentType.failure);
+      print('Login unexpected error: $e');
+      _showSnackBar('Error', 'An unexpected error occurred: $e', ContentType.failure);
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  // Check if a valid token exists in SharedPreferences
+  Future<void> checkLoginStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    final accessToken = prefs.getString('access_token');
+
+    if (accessToken != null) {
+      Get.offAllNamed(Routes.BOTTOM_NAV_HOME);
     }
   }
 
@@ -277,14 +191,26 @@ class LoginController extends GetxController {
       ..showSnackBar(snackBar);
   }
 
-  // Test method
-  void testinside() {
-    Get.toNamed(Routes.BOTTOM_NAV_HOME);
+  void showHelpToast() {
+    Get.snackbar(
+      'Login Help',
+      'Enter a valid email and password to log in. If you forgot your password, use the "Forgot Password" option.',
+      snackPosition: SnackPosition.TOP,
+      duration: Duration(seconds: 3),
+      backgroundColor: Colors.grey[800],
+      colorText: Colors.white,
+    );
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    checkLoginStatus();
   }
 
   @override
   void onClose() {
-    phoneController.dispose();
+    emailController.dispose();
     passwordController.dispose();
     super.onClose();
   }

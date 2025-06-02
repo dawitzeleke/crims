@@ -134,7 +134,6 @@ class LoginView extends GetView<LoginController> {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -149,12 +148,9 @@ class LoginView extends GetView<LoginController> {
               _showLanguageSelection(context);
             },
           ),
-          // IconButton(
-          //     icon: Icon(Iconsax.activity, color: TColors.secondary),
-          //     onPressed: controller.testinside),
         ],
       ),
-      body:Center(
+      body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 14.0),
           child: Column(
@@ -164,12 +160,12 @@ class LoginView extends GetView<LoginController> {
               // Logo and Title Section
               Column(
                 children: [
-                 Image.asset(
-                      'assets/logos/logo.png',
-                      height: 360,
-                      width: 360,
-                      fit: BoxFit.cover,
-                    ),
+                  Image.asset(
+                    'assets/logos/logo.png',
+                    height: 360,
+                    width: 360,
+                    fit: BoxFit.cover,
+                  ),
                 ],
               ),
               // Input Field Container with Elevated Style
@@ -188,35 +184,46 @@ class LoginView extends GetView<LoginController> {
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                    // Phone Number Field
-                    TextField(
-                      controller: controller.phoneController,
-                      decoration: InputDecoration(
-                        labelText: 'Phone Number',
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: Colors.grey.shade400,
-                            width: 1.5,
+                    // Email Field
+                    Obx(() => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TextField(
+                          controller: controller.emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          onChanged: (value) => controller.validateEmail(),
+                          decoration: InputDecoration(
+                            labelText: 'Email',
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide(
+                                color: Colors.grey.shade400,
+                                width: 1.5,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide(
+                                color: TColors.secondary,
+                                width: 2,
+                              ),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                                vertical: 16, horizontal: 20),
+                            prefixIcon: Icon(Iconsax.card_edit),
+                            errorText: controller.isEmailValid.value
+                                ? null
+                                : controller.isEmailEmpty.value
+                                ? 'Email is required'
+                                : 'Invalid email address',
                           ),
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: TColors.secondary,
-                            width: 2,
-                          ),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                            vertical: 16, horizontal: 20),
-                        prefixIcon: Icon(Iconsax.user),
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-
-                    // Password Field with Eye Toggle
+                        const SizedBox(height: 15),
+                      ],
+                    )),
+                    // Password Field
                     Obx(() => TextField(
                       controller: controller.passwordController,
                       obscureText: controller.isPasswordHidden.value,
@@ -245,17 +252,14 @@ class LoginView extends GetView<LoginController> {
                           icon: Icon(controller.isPasswordHidden.value
                               ? Iconsax.eye_slash
                               : Iconsax.eye),
-                          onPressed:
-                          controller.togglePasswordVisibility,
+                          onPressed: controller.togglePasswordVisibility,
                         ),
                       ),
                     )),
                   ],
                 ),
               ),
-
-              const SizedBox(height: 0),
-
+              const SizedBox(height: 10),
               // Forgot Password
               Align(
                 alignment: Alignment.centerRight,
@@ -266,20 +270,19 @@ class LoginView extends GetView<LoginController> {
                   },
                   child: const Text(
                     'Forgot Password?',
-                    style:
-                    TextStyle(color: TColors.secondary, fontSize: 12),
+                    style: TextStyle(color: TColors.secondary, fontSize: 12),
                   ),
                 ),
               ),
-
               const SizedBox(height: 20),
-
               // Log In Button with Gradient
-              SizedBox(
+              Obx(() => SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: () {
+                  onPressed: controller.isLoading.value
+                      ? null
+                      : () {
                     controller.login();
                   },
                   style: ElevatedButton.styleFrom(
@@ -300,7 +303,12 @@ class LoginView extends GetView<LoginController> {
                     ),
                     child: Container(
                       alignment: Alignment.center,
-                      child: const Text(
+                      child: controller.isLoading.value
+                          ? CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      )
+                          : const Text(
                         'Log In',
                         style: TextStyle(
                           fontSize: 16,
@@ -310,11 +318,9 @@ class LoginView extends GetView<LoginController> {
                     ),
                   ),
                 ),
-              ),
-
+              )),
               const SizedBox(height: 10),
-
-              // Sign-Up Button with Border
+              // Sign-Up Button
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -330,7 +336,7 @@ class LoginView extends GetView<LoginController> {
                     side: BorderSide(color: TColors.secondary, width: 1.5),
                   ),
                   child: const Text(
-                    'SignUp',
+                    'Sign Up',
                     style: TextStyle(
                       fontSize: 14,
                       color: TColors.secondary,
@@ -338,9 +344,7 @@ class LoginView extends GetView<LoginController> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 30),
-
               // Footer Info
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,

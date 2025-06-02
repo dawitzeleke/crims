@@ -372,10 +372,16 @@ class HomeView extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       enableDrag: true,
-      isDismissible: true,
+      isDismissible: false,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return DraggableScrollableSheet(
+        return
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+          Navigator.of(context).pop(); // Dismiss the sheet
+        },
+        child: DraggableScrollableSheet(
           initialChildSize: 0.45,
           minChildSize: 0.2,
           maxChildSize: 0.5,
@@ -440,7 +446,7 @@ class HomeView extends StatelessWidget {
               ),
             );
           },
-        );
+        ));
       },
     );
   }
