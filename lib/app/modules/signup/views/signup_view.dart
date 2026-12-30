@@ -185,14 +185,7 @@ class SignupView extends GetView<SignupController> {
                           TextField(
                             controller: controller.emailController,
                             keyboardType: TextInputType.emailAddress,
-                            onChanged: (value) {
-                              if (!GetUtils.isEmail(value)) {
-                                controller.emailError.value =
-                                'Invalid email address';
-                              } else {
-                                controller.emailError.value = '';
-                              }
-                            },
+                            onChanged: (_) => controller.validateContact(),
                             decoration: InputDecoration(
                               labelText: 'Email',
                               filled: true,
@@ -226,6 +219,74 @@ class SignupView extends GetView<SignupController> {
                           const SizedBox(height: 10),
                         ],
                       )),
+                      // Phone
+                      Obx(() => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextField(
+                            controller: controller.phoneController,
+                            keyboardType: TextInputType.phone,
+                            onChanged: (_) => controller.validateContact(),
+                            decoration: InputDecoration(
+                              labelText: 'Phone Number',
+                              filled: true,
+                              fillColor: Colors.white,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(
+                                  color: Colors.grey.shade400,
+                                  width: 1.5,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(
+                                  color: TColors.secondary,
+                                  width: 2,
+                                ),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 16, horizontal: 20),
+                              prefixIcon: Icon(Iconsax.call),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          if (controller.phoneError.isNotEmpty)
+                            Text(
+                              controller.phoneError.value,
+                              style: const TextStyle(
+                                  color: Colors.red, fontSize: 12),
+                            ),
+                          const SizedBox(height: 10),
+                        ],
+                      )),
+                      // National ID (Optional)
+                      TextField(
+                        controller: controller.nationalIdController,
+                        decoration: InputDecoration(
+                          labelText: 'National ID (Optional)',
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(
+                              color: Colors.grey.shade400,
+                              width: 1.5,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(
+                              color: TColors.secondary,
+                              width: 2,
+                            ),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                              vertical: 16, horizontal: 20),
+                          prefixIcon: const Icon(Iconsax.personalcard),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
                       // Password
                       Obx(() => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

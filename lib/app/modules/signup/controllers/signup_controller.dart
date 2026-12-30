@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:crimes_v1/app/utils/constants/config.dart';
+import 'package:crimes_v1/app/utils/validators/phone_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
@@ -7,6 +8,9 @@ import 'package:dio/dio.dart';
 class SignupController extends GetxController {
   var emailError = ''.obs;
   TextEditingController emailController = TextEditingController();
+  var phoneError = ''.obs;
+  TextEditingController phoneController = TextEditingController();
+  TextEditingController nationalIdController = TextEditingController();
   var firstNameError = ''.obs;
   TextEditingController firstNameController = TextEditingController();
   var middleNameError = ''.obs;
@@ -52,19 +56,25 @@ class SignupController extends GetxController {
       return;
     }
 
+    final email = emailController.text.trim();
+    final phone = phoneController.text.trim();
+    final nationalId = nationalIdController.text.trim();
+    final fullName = [
+      firstNameController.text.trim(),
+      middleNameController.text.trim(),
+      lastNameController.text.trim(),
+    ].where((name) => name.isNotEmpty).join(' ');
+
     isLoading.value = true;
     try {
       final response = await _dio.post(
         '/auth/customer/register',
         data: {
-          'email': emailController.text.trim(),
+          'full_name': fullName,
           'password': passwordController.text.trim(),
-          'firstName': firstNameController.text.trim(),
-          'middleName': middleNameController.text.trim().isEmpty
-              ? null
-              : middleNameController.text.trim(),
-          'lastName': lastNameController.text.trim(),
-          'position': 'user',
+          if (email.isNotEmpty) 'email': email,
+          if (phone.isNotEmpty) 'phone': phone,
+          if (nationalId.isNotEmpty) 'national_id': nationalId,
         },
       );
 
@@ -97,7 +107,7 @@ class SignupController extends GetxController {
         );
       } else {
         final errorMessage = responseBody != null && responseBody.containsKey('message')
-            ? responseBody['message'].toString()
+            ? _formatMessage(responseBody['message'])
             : 'Signup failed. Please try again.';
         print('Showing error snackbar: $errorMessage'); // Debug
         _showSnackBar('Error', errorMessage, Colors.red);
@@ -118,7 +128,7 @@ class SignupController extends GetxController {
       } else if (e.response?.data != null) {
         final errorData = e.response!.data is Map ? e.response!.data as Map<String, dynamic> : null;
         errorMessage = errorData != null && errorData.containsKey('message')
-            ? errorData['message'].toString()
+            ? _formatMessage(errorData['message'])
             : 'Failed to connect to the server.';
         print('Showing Dio error snackbar: $errorMessage'); // Debug
       }
@@ -131,6 +141,28 @@ class SignupController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  // The API returns validation errors as a list of messages
+  String _formatMessage(dynamic message) =>
+      message is List ? message.join('\n') : message.toString();
+
+  // Email and phone are each optional, but at least one is required
+  bool validateContact() {
+    final email = emailController.text.trim();
+    final phone = phoneController.text.trim();
+
+    emailError.value = email.isNotEmpty && !GetUtils.isEmail(email)
+        ? 'Invalid email address'
+        : '';
+    phoneError.value = phone.isNotEmpty && !isEthiopianPhoneNumber(phone)
+        ? 'Enter a valid Ethiopian phone number'
+        : '';
+    if (email.isEmpty && phone.isEmpty) {
+      emailError.value = 'Enter an email or a phone number';
+    }
+
+    return emailError.value.isEmpty && phoneError.value.isEmpty;
   }
 
   bool _validateForm() {
@@ -155,12 +187,9 @@ class SignupController extends GetxController {
       lastNameError.value = '';
     }
 
-    // Email Validation
-    if (emailController.text.isEmpty || !GetUtils.isEmail(emailController.text)) {
-      emailError.value = 'Invalid email address';
+    // Email / Phone Validation
+    if (!validateContact()) {
       hasErrors = true;
-    } else {
-      emailError.value = '';
     }
 
     // Password Validation
@@ -205,6 +234,8 @@ class SignupController extends GetxController {
     middleNameController.dispose();
     lastNameController.dispose();
     emailController.dispose();
+    phoneController.dispose();
+    nationalIdController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
     super.onClose();
@@ -214,7 +245,7 @@ class SignupController extends GetxController {
     print('Showing help snackbar'); // Debug
     Get.snackbar(
       'Signup Help',
-      'Enter a valid email, first name, last name, and password to create an account. Middle name is optional.',
+      'Enter your first name, last name, password, and an email or phone number to create an account. Middle name and national ID are optional.',
       snackPosition: SnackPosition.TOP,
       backgroundColor: Colors.grey[800],
       colorText: Colors.white,
