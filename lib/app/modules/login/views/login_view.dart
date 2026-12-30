@@ -7,6 +7,7 @@ import '../../forget/controllers/forget_controller.dart';
 import '../../forget/views/forget_view.dart';
 import '../../signup/controllers/signup_controller.dart';
 import '../../signup/views/signup_view.dart';
+import '../../../utils/validators/phone_validator.dart';
 import '../controllers/login_controller.dart';
 
 class LoginView extends GetView<LoginController> {
@@ -196,14 +197,17 @@ class LoginView extends GetView<LoginController> {
                           controller: controller.emailController,
                           keyboardType: TextInputType.emailAddress,
                           onChanged: (value) {
-                            if (!GetUtils.isEmail(value)) {
-                              controller.emailError.value = 'Invalid email address';
+                            final identifier = value.trim();
+                            if (!GetUtils.isEmail(identifier) &&
+                                !isEthiopianPhoneNumber(identifier)) {
+                              controller.emailError.value =
+                                  'Enter a valid email or Ethiopian phone number';
                             } else {
                               controller.emailError.value = '';
                             }
                           },
                           decoration: InputDecoration(
-                            labelText: 'Email',
+                            labelText: 'Email or phone number',
                             filled: true,
                             fillColor: Colors.white,
                             border: OutlineInputBorder(

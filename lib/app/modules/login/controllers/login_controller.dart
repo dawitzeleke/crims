@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:crimes_v1/app/utils/constants/config.dart';
+import 'package:crimes_v1/app/utils/validators/phone_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
@@ -15,7 +17,7 @@ class LoginController extends GetxController {
   var isLoading = false.obs;
 
   final Dio _dio = Dio(BaseOptions(
-    baseUrl: 'https://user-crims.aii.et',
+    baseUrl: Config.baseUrl,
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 10),
     headers: {'Content-Type': 'application/json'},
@@ -40,9 +42,10 @@ class LoginController extends GetxController {
   bool _validateForm() {
     bool hasErrors = false;
 
-    // Email Validation
-    if (emailController.text.isEmpty || !GetUtils.isEmail(emailController.text)) {
-      emailError.value = 'Invalid email address';
+    // Email or phone validation
+    final identifier = emailController.text.trim();
+    if (!GetUtils.isEmail(identifier) && !isEthiopianPhoneNumber(identifier)) {
+      emailError.value = 'Enter a valid email or Ethiopian phone number';
       hasErrors = true;
     } else {
       emailError.value = '';
@@ -72,10 +75,11 @@ class LoginController extends GetxController {
 
     isLoading.value = true;
     try {
+      print(emailController.text);
       final response = await _dio.post(
-        '/api/user/token/',
+        '/auth/customer/login',
         data: {
-          'email': emailController.text.trim(),
+          'identifier': emailController.text.trim(),
           'password': passwordController.text.trim(),
         },
       );

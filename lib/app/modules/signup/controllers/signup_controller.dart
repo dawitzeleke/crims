@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:crimes_v1/app/utils/constants/config.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
@@ -21,7 +22,7 @@ class SignupController extends GetxController {
   var isLoading = false.obs;
 
   final Dio _dio = Dio(BaseOptions(
-    baseUrl: 'https://user-crims.aii.et',
+    baseUrl: Config.baseUrl,
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 10),
     headers: {'Content-Type': 'application/json'},
@@ -54,7 +55,7 @@ class SignupController extends GetxController {
     isLoading.value = true;
     try {
       final response = await _dio.post(
-        '/api/user/create/',
+        '/auth/customer/register',
         data: {
           'email': emailController.text.trim(),
           'password': passwordController.text.trim(),
